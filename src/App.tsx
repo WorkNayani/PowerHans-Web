@@ -77,12 +77,22 @@ export default function App() {
     name: '',
     phone: '',
     company: '',
-    service: 'HT Power Connection',
-    location: '',
+    service: 'HT Power Connections',
+    village: '',
+    address: '',
     message: '',
   });
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [apiError, setApiError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  const normalizeIndianPhone = (raw: string) => {
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+    if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
+    return digits;
+  };
 
   // Fetch Live Instagram 6 Latest Posts if VITE_INSTAGRAM_TOKEN is configured
   useEffect(() => {
@@ -137,22 +147,47 @@ export default function App() {
 
   const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formState.name.trim() || !formState.phone.trim() || submitting) return;
+    if (submitting) return;
+
+    const errors: Record<string, string> = {};
+    if (formState.name.trim().length < 2) {
+      errors.name = 'Please enter your full name (min 2 characters).';
+    }
+    const cleanPhone = normalizeIndianPhone(formState.phone);
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      errors.phone = 'Enter a valid 10-digit Indian mobile number (starting with 6-9).';
+    }
+    if (!formState.village.trim()) {
+      errors.village = 'Please enter Village / City name.';
+    }
+
+    setFormErrors(errors);
+    setApiError('');
+    if (Object.keys(errors).length > 0) return;
 
     setSubmitting(true);
     try {
-      await fetch(`${SITE_CONFIG.crmApiBaseUrl}/api/public/inquiry`, {
+      const res = await fetch(`${SITE_CONFIG.crmApiBaseUrl}/api/public/inquiry`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: formState.name.trim(),
-          phone: formState.phone.trim(),
+          phone: cleanPhone,
           company: formState.company.trim(),
           service: formState.service,
-          location: formState.location.trim(),
+          village: formState.village.trim(),
+          address: formState.address.trim(),
           message: formState.message.trim(),
         }),
       });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        if (errData?.error) {
+          setApiError(errData.error);
+          setSubmitting(false);
+          return;
+        }
+      }
     } catch {
       // Proceed to WhatsApp even if backend is waking up
     } finally {
@@ -162,10 +197,11 @@ export default function App() {
     const text = [
       `Hello PowerHans Electricals,`,
       `Name: ${formState.name.trim()}`,
-      `Phone: ${formState.phone.trim()}`,
+      `Phone: ${cleanPhone}`,
       formState.company.trim() ? `Company / Firm: ${formState.company.trim()}` : '',
       `Service Needed: ${formState.service}`,
-      formState.location.trim() ? `Site / Village: ${formState.location.trim()}` : '',
+      formState.village.trim() ? `Village: ${formState.village.trim()}` : '',
+      formState.address.trim() ? `Site Address: ${formState.address.trim()}` : '',
       formState.message.trim() ? `Details: ${formState.message.trim()}` : '',
     ]
       .filter(Boolean)
@@ -851,7 +887,13 @@ export default function App() {
                   </div>
                 )}
 
-                <form onSubmit={handleInquirySubmit} className="mt-6 space-y-4">
+                {apiError && (
+                  <div className="mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-700 font-semibold">
+                    {apiError}
+                  </div>
+                )}
+
+                <form onSubmit={handleInquirySubmit} noValidate className="mt-6 space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">Your Name *</label>
@@ -860,20 +902,33 @@ export default function App() {
                         required
                         placeholder="e.g. Rajeshbhai Patel"
                         value={formState.name}
-                        onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-sky-500"
+                        onChange={(e) => {
+                          setFormState({ ...formState, name: e.target.value });
+                          if (formErrors.name) setFormErrors({ ...formErrors, name: '' });
+                        }}
+                        className={`w-full px-3.5 py-2.5 rounded-xl border bg-white text-sm focus:outline-none ${
+                          formErrors.name ? 'border-rose-400 focus:border-rose-500' : 'border-slate-200 focus:border-sky-500'
+                        }`}
                       />
+                      {formErrors.name && <p className="text-[11px] font-semibold text-rose-600 mt-1">{formErrors.name}</p>}
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">Mobile Number *</label>
                       <input
                         type="tel"
                         required
+                        maxLength={14}
                         placeholder="e.g. 98765 43210"
                         value={formState.phone}
-                        onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-sky-500"
+                        onChange={(e) => {
+                          setFormState({ ...formState, phone: e.target.value });
+                          if (formErrors.phone) setFormErrors({ ...formErrors, phone: '' });
+                        }}
+                        className={`w-full px-3.5 py-2.5 rounded-xl border bg-white text-sm focus:outline-none ${
+                          formErrors.phone ? 'border-rose-400 focus:border-rose-500' : 'border-slate-200 focus:border-sky-500'
+                        }`}
                       />
+                      {formErrors.phone && <p className="text-[11px] font-semibold text-rose-600 mt-1">{formErrors.phone}</p>}
                     </div>
                   </div>
 
@@ -904,15 +959,34 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Site Location / Village / GIDC</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Kim, Pipodara, Sachin GIDC..."
-                      value={formState.location}
-                      onChange={(e) => setFormState({ ...formState, location: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-sky-500"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Village *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Kim, Pipodara, Mota Varachha"
+                        value={formState.village}
+                        onChange={(e) => {
+                          setFormState({ ...formState, village: e.target.value });
+                          if (formErrors.village) setFormErrors({ ...formErrors, village: '' });
+                        }}
+                        className={`w-full px-3.5 py-2.5 rounded-xl border bg-white text-sm focus:outline-none ${
+                          formErrors.village ? 'border-rose-400 focus:border-rose-500' : 'border-slate-200 focus:border-sky-500'
+                        }`}
+                      />
+                      {formErrors.village && <p className="text-[11px] font-semibold text-rose-600 mt-1">{formErrors.village}</p>}
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Site / Client Address</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Plot No. 12, Sachin GIDC"
+                        value={formState.address}
+                        onChange={(e) => setFormState({ ...formState, address: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-sky-500"
+                      />
+                    </div>
                   </div>
 
                   <div>
