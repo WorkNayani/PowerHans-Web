@@ -82,6 +82,7 @@ export default function App() {
     message: '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   // Fetch Live Instagram 6 Latest Posts if VITE_INSTAGRAM_TOKEN is configured
   useEffect(() => {
@@ -134,9 +135,29 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  const handleInquirySubmit = (e: React.FormEvent) => {
+  const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formState.name.trim() || !formState.phone.trim()) return;
+    if (!formState.name.trim() || !formState.phone.trim() || submitting) return;
+
+    setSubmitting(true);
+    try {
+      await fetch(`${SITE_CONFIG.crmApiBaseUrl}/api/public/inquiry`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formState.name.trim(),
+          phone: formState.phone.trim(),
+          company: formState.company.trim(),
+          service: formState.service,
+          location: formState.location.trim(),
+          message: formState.message.trim(),
+        }),
+      });
+    } catch {
+      // Proceed to WhatsApp even if backend is waking up
+    } finally {
+      setSubmitting(false);
+    }
 
     const text = [
       `Hello PowerHans Electricals,`,
@@ -826,7 +847,7 @@ export default function App() {
                 {submitted && (
                   <div className="mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-800 font-semibold flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    Thank you! Your inquiry has been prepared for WhatsApp. Our team will assist you shortly.
+                    Thank you! Your inquiry has been registered in our CRM and prepared for WhatsApp.
                   </div>
                 )}
 
@@ -907,10 +928,11 @@ export default function App() {
 
                   <button
                     type="submit"
-                    className="w-full py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm transition-colors flex items-center justify-center gap-2 shadow-md shadow-sky-600/20 cursor-pointer"
+                    disabled={submitting}
+                    className="w-full py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-extrabold text-sm transition-colors flex items-center justify-center gap-2 shadow-md shadow-sky-600/20 cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
-                    Send Inquiry on WhatsApp
+                    {submitting ? 'Submitting Inquiry...' : 'Send Inquiry on WhatsApp'}
                   </button>
                 </form>
               </div>

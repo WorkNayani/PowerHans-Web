@@ -24,6 +24,7 @@ export const SITE_CONFIG = {
   // Optional Live Feed Integrations (set via .env or here to auto-fetch live data)
   instagramAccessToken: (import.meta as any).env?.VITE_INSTAGRAM_TOKEN || '',
   googleReviewsEndpoint: (import.meta as any).env?.VITE_GOOGLE_REVIEWS_ENDPOINT || '',
+  crmApiBaseUrl: (import.meta as any).env?.VITE_CRM_API_BASE || 'https://powerhans-backend.onrender.com',
 };
 
 export interface ServiceItem {
