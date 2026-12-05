@@ -781,16 +781,16 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* Office Info */}
+            <div className="lg:col-span-12">
+              <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Visit or Contact Us</span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                PowerHans Office &amp; Direct Support
+              </h2>
+              <p className="text-sm text-slate-600 mt-2">
+                Connect with our consultancy desk for new connections, load enhancement, or industrial subsidy guidance.
+              </p>
+            </div>
             <div className="lg:col-span-5 space-y-6">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Visit or Contact Us</span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
-                  PowerHans Office &amp; Direct Support
-                </h2>
-                <p className="text-sm text-slate-600 mt-2">
-                  Connect with our consultancy desk for new connections, load enhancement, or industrial subsidy guidance.
-                </p>
-              </div>
 
               <div className="space-y-4">
                 <div className="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200">
