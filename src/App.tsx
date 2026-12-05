@@ -1,0 +1,944 @@
+import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
+import {
+  Zap,
+  ShieldCheck,
+  Award,
+  ArrowRight,
+  Phone,
+  Mail,
+  MapPin,
+  Clock,
+  CheckCircle2,
+  Building2,
+  FileCheck2,
+  Send,
+  Instagram,
+  Facebook,
+  Menu,
+  X,
+  ExternalLink,
+  Sparkles,
+  Package,
+  Star,
+  Cpu,
+} from 'lucide-react';
+import {
+  SITE_CONFIG,
+  SERVICES,
+  PRODUCTS,
+  GOOGLE_REVIEWS,
+  INSTAGRAM_POSTS,
+  PROCESS_STEPS,
+  INDUSTRIES,
+  ServiceItem,
+} from './data/siteConfig';
+
+const accentStyles: Record<ServiceItem['accent'], { badge: string; iconBg: string; border: string }> = {
+  sky: {
+    badge: 'bg-sky-50 text-sky-700 border-sky-200',
+    iconBg: 'bg-sky-600',
+    border: 'hover:border-sky-300',
+  },
+  indigo: {
+    badge: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    iconBg: 'bg-indigo-600',
+    border: 'hover:border-indigo-300',
+  },
+  amber: {
+    badge: 'bg-amber-50 text-amber-700 border-amber-200',
+    iconBg: 'bg-amber-500',
+    border: 'hover:border-amber-300',
+  },
+  emerald: {
+    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    iconBg: 'bg-emerald-600',
+    border: 'hover:border-emerald-300',
+  },
+  violet: {
+    badge: 'bg-violet-50 text-violet-700 border-violet-200',
+    iconBg: 'bg-violet-600',
+    border: 'hover:border-violet-300',
+  },
+  cyan: {
+    badge: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+    iconBg: 'bg-cyan-600',
+    border: 'hover:border-cyan-300',
+  },
+};
+
+export default function App() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [liveReviews, setLiveReviews] = useState(GOOGLE_REVIEWS);
+  const [liveRating, setLiveRating] = useState(SITE_CONFIG.googleRating);
+  const [liveReviewCount, setLiveReviewCount] = useState(SITE_CONFIG.googleReviewCount);
+  const [liveInstaPosts, setLiveInstaPosts] = useState(INSTAGRAM_POSTS);
+  const [formState, setFormState] = useState({
+    name: '',
+    phone: '',
+    company: '',
+    service: 'HT Power Connection',
+    location: '',
+    message: '',
+  });
+  const [submitted, setSubmitted] = useState(false);
+
+  // Fetch Live Instagram 6 Latest Posts if VITE_INSTAGRAM_TOKEN is configured
+  useEffect(() => {
+    const token = SITE_CONFIG.instagramAccessToken;
+    if (!token) return;
+    fetch(
+      `https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&limit=6&access_token=${encodeURIComponent(token)}`
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.data && Array.isArray(data.data) && data.data.length > 0) {
+          setLiveInstaPosts(
+            data.data.slice(0, 6).map((p: any, idx: number) => ({
+              id: p.id || `ig-live-${idx}`,
+              tag: p.media_type === 'VIDEO' ? 'Reel / Video' : 'Instagram',
+              title: (p.caption || 'PowerHans Electricals Update').split('\n')[0].slice(0, 48),
+              caption: (p.caption || '').slice(0, 120),
+              dateLabel: p.timestamp ? new Date(p.timestamp).toLocaleDateString('en-IN') : 'Live',
+              postUrl: p.permalink || SITE_CONFIG.instagramUrl,
+              mediaUrl: p.media_type === 'VIDEO' ? p.thumbnail_url || p.media_url : p.media_url,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Fetch Live Google Reviews if VITE_GOOGLE_REVIEWS_ENDPOINT is configured
+  useEffect(() => {
+    const endpoint = SITE_CONFIG.googleReviewsEndpoint;
+    if (!endpoint) return;
+    fetch(endpoint)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.rating) setLiveRating(Number(data.rating));
+        if (data?.user_ratings_total) setLiveReviewCount(Number(data.user_ratings_total));
+        if (Array.isArray(data?.reviews) && data.reviews.length > 0) {
+          setLiveReviews(
+            data.reviews.slice(0, 6).map((r: any, idx: number) => ({
+              id: `grev-${idx}`,
+              author: r.author_name || 'Google Reviewer',
+              roleOrCompany: r.relative_time_description || 'Google Review',
+              rating: Number(r.rating) || 5,
+              dateLabel: r.relative_time_description || 'Google',
+              comment: r.text || '',
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleInquirySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formState.name.trim() || !formState.phone.trim()) return;
+
+    const text = [
+      `Hello PowerHans Electricals,`,
+      `Name: ${formState.name.trim()}`,
+      `Phone: ${formState.phone.trim()}`,
+      formState.company.trim() ? `Company / Firm: ${formState.company.trim()}` : '',
+      `Service Needed: ${formState.service}`,
+      formState.location.trim() ? `Site / Village: ${formState.location.trim()}` : '',
+      formState.message.trim() ? `Details: ${formState.message.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    setSubmitted(true);
+    const waUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      {/* NAVBAR */}
+      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <a href="#top" className="flex items-center gap-2.5 shrink-0">
+            <img
+              src="/logo-icon.png"
+              alt={SITE_CONFIG.brandName}
+              className="w-9 h-9 rounded-xl object-contain bg-sky-50 p-1 border border-sky-100"
+            />
+            <div>
+              <span className="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 block leading-none">
+                {SITE_CONFIG.brandName}
+              </span>
+              <span className="text-[10px] font-semibold text-sky-600 tracking-wider uppercase block mt-0.5">
+                Electrical &amp; Subsidy Consultancy
+              </span>
+            </div>
+          </a>
+
+          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+            <a href="#services" className="hover:text-sky-600 transition-colors">Services</a>
+            <a href="#products" className="hover:text-sky-600 transition-colors">Products</a>
+            <a href="#process" className="hover:text-sky-600 transition-colors">Process</a>
+            <a href="#reviews" className="hover:text-sky-600 transition-colors">Reviews</a>
+            <a href="#instagram" className="hover:text-sky-600 transition-colors">Instagram</a>
+            <a href="#contact" className="hover:text-sky-600 transition-colors">Contact</a>
+          </nav>
+
+          <div className="hidden md:flex items-center gap-2.5">
+            <a
+              href={SITE_CONFIG.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="PowerHans Instagram"
+              className="p-2 rounded-lg text-slate-500 hover:text-pink-600 hover:bg-pink-50 transition-colors"
+            >
+              <Instagram className="w-4 h-4" />
+            </a>
+            <a
+              href={SITE_CONFIG.facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="PowerHans Facebook"
+              className="p-2 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+            >
+              <Facebook className="w-4 h-4" />
+            </a>
+            <a
+              href="#contact"
+              className="ml-1 px-4 py-2 rounded-xl bg-slate-900 hover:bg-sky-600 text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm"
+            >
+              Send Inquiry
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100"
+            aria-label="Toggle Menu"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
+            <a href="#services" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Services</a>
+            <a href="#products" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Products</a>
+            <a href="#process" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Process</a>
+            <a href="#reviews" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Google Reviews</a>
+            <a href="#instagram" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Instagram</a>
+            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Office &amp; Contact</a>
+            <div className="pt-2 flex items-center gap-3">
+              <a
+                href="#contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex-1 text-center py-2.5 rounded-xl bg-sky-600 text-white text-xs font-bold"
+              >
+                Send Project Inquiry
+              </a>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* HERO SECTION */}
+      <section id="top" className="relative overflow-hidden bg-[#0B1220] text-white">
+        <div
+          className="absolute inset-0 opacity-25 pointer-events-none"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 20% 25%, rgba(2,163,254,0.45), transparent 45%), radial-gradient(circle at 80% 75%, rgba(245,158,11,0.28), transparent 45%)',
+          }}
+        />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45 }}
+              className="lg:col-span-7 space-y-6"
+            >
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold tracking-wide">
+                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                Trusted Electrical Liaisoning &amp; Approval Partner
+              </div>
+
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">
+                Powering Industries with{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-cyan-300">
+                  Hassle-Free Electrical Approvals
+                </span>
+              </h1>
+
+              <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+                From new <strong className="text-white">HT &amp; LT power connections</strong> and{' '}
+                <strong className="text-white">CEI electrical inspector clearances</strong> to{' '}
+                <strong className="text-white">Transformer / Line Work</strong> and{' '}
+                <strong className="text-white">Government Industrial Subsidies</strong> — PowerHans Electricals handles every stage with speed, accuracy, and complete transparency.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <a
+                  href="#contact"
+                  className="px-6 py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition-all flex items-center gap-2 shadow-lg shadow-sky-500/25"
+                >
+                  Send Project Inquiry
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+                <a
+                  href="#services"
+                  className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm transition-all"
+                >
+                  Explore Our Services
+                </a>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-white/10">
+                {[
+                  { label: 'HT & LT', sub: 'New & Load Ext.' },
+                  { label: 'CEI / TLE', sub: 'Drawings & Safety' },
+                  { label: 'TC / TR', sub: 'Meter & Line Work' },
+                  { label: 'Subsidy', sub: 'Industrial & Solar' },
+                ].map((stat) => (
+                  <div key={stat.label} className="bg-white/5 border border-white/10 rounded-xl p-3">
+                    <div className="text-base font-extrabold text-sky-400">{stat.label}</div>
+                    <div className="text-[11px] text-slate-300 font-medium">{stat.sub}</div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Right Highlight Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="lg:col-span-5"
+            >
+              <div className="bg-white/5 backdrop-blur-xl border border-white/15 rounded-2xl p-6 sm:p-7 space-y-5 shadow-2xl">
+                <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center">
+                      <Zap className="w-5 h-5 text-sky-400" />
+                    </div>
+                    <div>
+                      <h2 className="text-sm font-bold text-white">Single-Window Execution</h2>
+                      <p className="text-xs text-slate-400">End-to-End DISCOM &amp; CEI Tracking</p>
+                    </div>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
+                    Verified
+                  </span>
+                </div>
+
+                <ul className="space-y-3 text-xs sm:text-sm text-slate-200">
+                  {[
+                    'Complete HT / LT File Preparation & Online DISCOM Submission',
+                    'IFP, Survey, Quotation, Agreement & Meter Release Follow-up',
+                    'Electrical Drawings & Chief Electrical Inspector (CEI) Approval',
+                    'Post-Connection Industrial & Solar Subsidy Documentation',
+                    'Dedicated Project Tracking & Timely Client Updates',
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="pt-2 flex flex-wrap gap-2">
+                  <a
+                    href={SITE_CONFIG.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <Instagram className="w-4 h-4 text-pink-400" />
+                    Instagram
+                  </a>
+                  <a
+                    href={SITE_CONFIG.facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <Facebook className="w-4 h-4 text-blue-400" />
+                    Facebook
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* SERVICES SECTION */}
+      <section id="services" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className="max-w-2xl mb-12">
+          <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Our Core Services</span>
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-2 tracking-tight">
+            Everything Your Business Needs for Power &amp; Approvals
+          </h2>
+          <p className="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
+            Whether you are setting up a new textile unit, expanding factory load, or claiming industrial subsidies, we manage every technical and regulatory step.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {SERVICES.map((service) => {
+            const style = accentStyles[service.accent];
+            return (
+              <div
+                key={service.id}
+                className={`bg-white rounded-2xl border border-slate-200 ${style.border} p-6 shadow-xs hover:shadow-lg transition-all flex flex-col justify-between`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${style.badge}`}>
+                      {service.badge}
+                    </span>
+                    <div className={`w-9 h-9 rounded-xl ${style.iconBg} text-white flex items-center justify-center shadow-xs`}>
+                      <Zap className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <h3 className="text-lg font-extrabold text-slate-900">{service.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">{service.summary}</p>
+                  <ul className="mt-4 pt-4 border-t border-slate-100 space-y-2">
+                    {service.highlights.map((h) => (
+                      <li key={h} className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                        {h}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <a
+                  href="#contact"
+                  onClick={() => setFormState((prev) => ({ ...prev, service: service.title }))}
+                  className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-sky-600 hover:text-sky-700"
+                >
+                  Enquire for {service.badge}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* PRODUCTS SECTION */}
+      <section id="products" className="py-16 sm:py-24 bg-white border-y border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+            <div className="max-w-2xl">
+              <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Electrical Equipment &amp; Supply</span>
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-2 tracking-tight">
+                Industrial Products &amp; Transformers
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
+                Quality-certified electrical equipment supplied with installation, testing, and DISCOM / CEI compliance support.
+              </p>
+            </div>
+            <a
+              href="#contact"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-sky-600 text-white text-xs font-bold transition-colors shrink-0 self-start md:self-auto"
+            >
+              <Package className="w-4 h-4" />
+              Request Product Quote
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {PRODUCTS.map((product) => (
+              <div
+                key={product.id}
+                className="bg-slate-50 rounded-2xl border border-slate-200 hover:border-sky-300 p-5 flex flex-col justify-between transition-all hover:shadow-md"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">
+                      {product.category}
+                    </span>
+                    <Cpu className="w-5 h-5 text-sky-600" />
+                  </div>
+                  <h3 className="text-base font-extrabold text-slate-900">{product.name}</h3>
+                  <p className="text-[11px] font-bold text-indigo-600 mt-1">{product.capacityOrSpec}</p>
+                  <p className="text-xs text-slate-600 mt-2.5 leading-relaxed">{product.description}</p>
+                  <ul className="mt-4 pt-3 border-t border-slate-200/80 space-y-1.5">
+                    {product.features.map((f) => (
+                      <li key={f} className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <a
+                  href="#contact"
+                  onClick={() => setFormState((prev) => ({ ...prev, service: product.name }))}
+                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-sky-600 hover:text-sky-700"
+                >
+                  Enquire for {product.category}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* PROCESS SECTION */}
+      <section id="process" className="bg-slate-900 text-white py-16 sm:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-12">
+            <span className="text-xs font-bold uppercase tracking-widest text-sky-400">How We Work</span>
+            <h2 className="text-2xl sm:text-4xl font-extrabold mt-2 tracking-tight">
+              A Clear, 4-Step Approval Workflow
+            </h2>
+            <p className="text-slate-300 text-sm sm:text-base mt-3">
+              No confusion, no repeated office visits. We track every milestone from file registration to final energization.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {PROCESS_STEPS.map((item) => (
+              <div
+                key={item.step}
+                className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-3 hover:bg-white/10 transition-colors"
+              >
+                <span className="text-3xl font-extrabold text-sky-400 font-mono block">{item.step}</span>
+                <h3 className="text-base font-bold text-white">{item.title}</h3>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{item.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* WHY POWERHANS & INDUSTRIES */}
+      <section id="why-us" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-6 space-y-5">
+            <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Why Choose PowerHans</span>
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Built for Industrial Speed, Compliance &amp; Peace of Mind
+            </h2>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Electrical approvals involve multiple departments — DISCOM subdivisions, CEI inspectors, electrical testing labs, and subsidy portals. PowerHans coordinates all of them under one roof.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              {[
+                {
+                  icon: ShieldCheck,
+                  title: '100% Statutory Compliance',
+                  desc: 'Accurate filings, drawings, and CEI safety clearances.',
+                },
+                {
+                  icon: FileCheck2,
+                  title: 'Transparent Stage Tracking',
+                  desc: 'Clear updates at every stage from App Date to TR Release.',
+                },
+                {
+                  icon: Award,
+                  title: 'Subsidy Expertise',
+                  desc: 'Smooth transition from connection release to subsidy approval.',
+                },
+                {
+                  icon: Building2,
+                  title: 'Industrial Focus',
+                  desc: 'Deep experience with textile, GIDC & commercial power needs.',
+                },
+              ].map((feat) => (
+                <div key={feat.title} className="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+                  <feat.icon className="w-5 h-5 text-sky-600 mb-2" />
+                  <h3 className="text-sm font-bold text-slate-900">{feat.title}</h3>
+                  <p className="text-xs text-slate-600 mt-1">{feat.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-amber-600">Sectors We Serve</span>
+              <h3 className="text-xl font-extrabold text-slate-900 mt-1">
+                Trusted Across Industrial &amp; Commercial Sectors
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {INDUSTRIES.map((ind) => (
+                <div
+                  key={ind}
+                  className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm font-bold text-slate-800"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-sky-600 shrink-0" />
+                  {ind}
+                </div>
+              ))}
+            </div>
+            <div className="p-4 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm text-sky-900 font-medium">
+              Need an urgent load assessment or subsidy inquiry for your upcoming unit? Reach out to our team below.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* GOOGLE REVIEWS SECTION */}
+      <section id="reviews" className="py-16 sm:py-24 bg-slate-100/70 border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Client Trust</span>
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-2 tracking-tight">
+                Google Reviews &amp; Client Feedback
+              </h2>
+              <div className="flex items-center gap-2 mt-2">
+                <span className="text-base font-extrabold text-slate-900">{liveRating.toFixed(1)}</span>
+                <div className="flex items-center gap-0.5 text-amber-500">
+                  {Array.from({ length: 5 }).map((_, idx) => (
+                    <Star key={idx} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                  ))}
+                </div>
+                <span className="text-xs font-bold text-slate-700">
+                  {liveReviewCount} Google reviews • Surat, Gujarat
+                </span>
+              </div>
+            </div>
+            <a
+              href={SITE_CONFIG.googleReviewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold shadow-xs transition-colors shrink-0 self-start md:self-auto"
+            >
+              View / Write Google Review
+              <ExternalLink className="w-3.5 h-3.5 text-sky-600" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {liveReviews.map((rev) => (
+              <div key={rev.id} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-0.5">
+                      {Array.from({ length: rev.rating }).map((_, idx) => (
+                        <Star key={idx} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                      ))}
+                    </div>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">{rev.dateLabel}</span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">“{rev.comment}”</p>
+                </div>
+                <div className="mt-5 pt-4 border-t border-slate-100">
+                  <div className="text-xs font-extrabold text-slate-900">{rev.author}</div>
+                  <div className="text-[11px] font-semibold text-sky-600">{rev.roleOrCompany}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* INSTAGRAM 6 LATEST POSTS SECTION */}
+      <section id="instagram" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-widest text-pink-600">Latest Updates</span>
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-2 tracking-tight">
+              From Our Instagram ({SITE_CONFIG.instagramHandle})
+            </h2>
+            <p className="text-slate-600 text-sm mt-2">
+              Recent site energizations, CEI clearances, transformer installations &amp; subsidy milestones.
+            </p>
+          </div>
+          <a
+            href={SITE_CONFIG.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-rose-500 hover:opacity-95 text-white text-xs font-bold shadow-sm transition-opacity shrink-0 self-start md:self-auto"
+          >
+            <Instagram className="w-4 h-4" />
+            Follow {SITE_CONFIG.instagramHandle}
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {liveInstaPosts.map((post, idx) => (
+            <a
+              key={post.id}
+              href={post.postUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group bg-white rounded-2xl border border-slate-200 hover:border-pink-300 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+            >
+              {post.mediaUrl ? (
+                <div className="h-48 w-full overflow-hidden bg-slate-900 relative">
+                  <img
+                    src={post.mediaUrl}
+                    alt={post.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-bold uppercase tracking-wider">
+                    {post.tag}
+                  </span>
+                </div>
+              ) : (
+                <div className="h-36 bg-gradient-to-br from-[#0B1220] via-slate-800 to-sky-900 p-5 flex flex-col justify-between relative overflow-hidden">
+                  <div className="flex items-center justify-between relative z-10">
+                    <span className="px-2.5 py-1 rounded-full bg-white/15 text-white text-[10px] font-bold uppercase tracking-wider">
+                      {post.tag}
+                    </span>
+                    <span className="text-[10px] font-mono text-sky-300 font-bold">#{idx + 1}</span>
+                  </div>
+                  <div className="relative z-10">
+                    <h3 className="text-sm font-extrabold text-white group-hover:text-sky-300 transition-colors">
+                      {post.title}
+                    </h3>
+                  </div>
+                </div>
+              )}
+              <div className="p-4 flex-1 flex flex-col justify-between">
+                <p className="text-xs text-slate-600 leading-relaxed">{post.caption}</p>
+                <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-pink-600">
+                  <span className="flex items-center gap-1">
+                    <Instagram className="w-3.5 h-3.5" />
+                    View on Instagram
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* OFFICE & CONTACT SECTION */}
+      <section id="contact" className="py-16 sm:py-24 bg-white border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            {/* Office Info */}
+            <div className="lg:col-span-5 space-y-6">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Visit or Contact Us</span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                  PowerHans Office &amp; Direct Support
+                </h2>
+                <p className="text-sm text-slate-600 mt-2">
+                  Connect with our consultancy desk for new connections, load enhancement, or industrial subsidy guidance.
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <MapPin className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Office Location</div>
+                    <div className="text-sm font-semibold text-slate-900 mt-0.5">{SITE_CONFIG.officeAddress}</div>
+                    <a
+                      href={SITE_CONFIG.googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-sky-600 hover:underline mt-1.5"
+                    >
+                      Open in Google Maps
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <Phone className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Phone / WhatsApp</div>
+                    <a
+                      href={SITE_CONFIG.telHref}
+                      className="text-sm font-semibold text-slate-900 hover:text-sky-600 mt-0.5 block"
+                    >
+                      {SITE_CONFIG.phoneDisplay}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <Mail className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Email</div>
+                    <div className="text-sm font-semibold text-slate-900 mt-0.5">{SITE_CONFIG.email}</div>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <Clock className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Office Hours</div>
+                    <div className="text-sm font-semibold text-slate-900 mt-0.5">{SITE_CONFIG.workingHours}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-xs bg-slate-100 h-56">
+                <iframe
+                  title="PowerHans Electricals Location"
+                  src={SITE_CONFIG.googleMapEmbedUrl}
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+
+              <div className="flex items-center gap-3 pt-2">
+                <a
+                  href={SITE_CONFIG.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 hover:border-pink-300 hover:bg-pink-50 text-xs font-bold text-slate-700 flex items-center justify-center gap-2 transition-colors"
+                >
+                  <Instagram className="w-4 h-4 text-pink-600" />
+                  Follow on Instagram
+                </a>
+                <a
+                  href={SITE_CONFIG.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50 text-xs font-bold text-slate-700 flex items-center justify-center gap-2 transition-colors"
+                >
+                  <Facebook className="w-4 h-4 text-blue-600" />
+                  Follow on Facebook
+                </a>
+              </div>
+            </div>
+
+            {/* Inquiry Form */}
+            <div className="lg:col-span-7">
+              <div className="bg-slate-50 rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+                <h3 className="text-xl font-extrabold text-slate-900">Send a Project Inquiry</h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                  Share your requirement below and connect with our team directly on WhatsApp.
+                </p>
+
+                {submitted && (
+                  <div className="mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-800 font-semibold flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    Thank you! Your inquiry has been prepared for WhatsApp. Our team will assist you shortly.
+                  </div>
+                )}
+
+                <form onSubmit={handleInquirySubmit} className="mt-6 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Your Name *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Rajeshbhai Patel"
+                        value={formState.name}
+                        onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-sky-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Mobile Number *</label>
+                      <input
+                        type="tel"
+                        required
+                        placeholder="e.g. 98765 43210"
+                        value={formState.phone}
+                        onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-sky-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Company / Firm Name</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Shreeji Textiles"
+                        value={formState.company}
+                        onChange={(e) => setFormState({ ...formState, company: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-sky-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Service Required</label>
+                      <select
+                        value={formState.service}
+                        onChange={(e) => setFormState({ ...formState, service: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-sky-500"
+                      >
+                        {SERVICES.map((s) => (
+                          <option key={s.id} value={s.title}>
+                            {s.title}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Site Location / Village / GIDC</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Kim, Pipodara, Sachin GIDC..."
+                      value={formState.location}
+                      onChange={(e) => setFormState({ ...formState, location: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-sky-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Requirement Details (KW / KVA / Notes)</label>
+                    <textarea
+                      rows={3}
+                      placeholder="Tell us about your required load, new connection, or subsidy inquiry..."
+                      value={formState.message}
+                      onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-sky-500 resize-none"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm transition-colors flex items-center justify-center gap-2 shadow-md shadow-sky-600/20 cursor-pointer"
+                  >
+                    <Send className="w-4 h-4" />
+                    Send Inquiry on WhatsApp
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="bg-[#0B1220] text-slate-400 py-10 border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <img src="/logo-icon.png" alt={SITE_CONFIG.brandName} className="w-7 h-7 rounded-lg bg-white/10 p-1" />
+            <span className="text-sm font-bold text-white">{SITE_CONFIG.brandName}</span>
+          </div>
+          <p className="text-xs text-center">
+            © {new Date().getFullYear()} {SITE_CONFIG.brandName}. All rights reserved.
+          </p>
+          <div className="flex items-center gap-4 text-xs font-semibold">
+            <a href={SITE_CONFIG.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+              Instagram
+            </a>
+            <a href={SITE_CONFIG.facebookUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+              Facebook
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
