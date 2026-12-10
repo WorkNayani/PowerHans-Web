@@ -18,7 +18,8 @@ import {
   Menu,
   X,
   ExternalLink,
-  Sparkles,
+  Sun,
+  Moon,
   Package,
   Star,
 } from 'lucide-react';
@@ -68,6 +69,18 @@ const accentStyles: Record<ServiceItem['accent'], { badge: string; iconBg: strin
 
 export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const saved = localStorage.getItem('powerhans-theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch { /* Use light mode when storage is unavailable. */ }
+    return 'light';
+  });
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    try { localStorage.setItem('powerhans-theme', theme); } catch { /* Theme still works for this visit. */ }
+  }, [theme]);
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
   const reduceMotion = useReducedMotion();
   const [liveReviews, setLiveReviews] = useState<GoogleReviewItem[]>([]);
@@ -87,6 +100,116 @@ export default function App() {
   const [apiError, setApiError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+    let target = window.scrollY;
+    let previousTime = 0;
+    const cancel = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      previousTime = 0;
+      target = window.scrollY;
+    };
+    const animate = (time: number) => {
+      const elapsed = previousTime ? Math.min(time - previousTime, 50) : 16;
+      previousTime = time;
+      const current = window.scrollY;
+      const distance = target - current;
+      if (Math.abs(distance) < 0.5) {
+        window.scrollTo({ top: target, behavior: 'instant' });
+        frame = 0;
+        previousTime = 0;
+        return;
+      }
+      window.scrollTo({ top: current + distance * (1 - Math.exp(-elapsed / 110)), behavior: 'instant' });
+      frame = requestAnimationFrame(animate);
+    };
+    const onWheel = (event: WheelEvent) => {
+      if (media.matches || event.ctrlKey || event.metaKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY || document.body.style.overflow === 'hidden') return;
+      let element = event.target instanceof Element ? event.target : null;
+      while (element && element !== document.body) {
+        const style = getComputedStyle(element);
+        if (/(auto|scroll)/.test(style.overflowY) && element.scrollHeight > element.clientHeight &&
+          ((event.deltaY < 0 && element.scrollTop > 0) || (event.deltaY > 0 && element.scrollTop + element.clientHeight < element.scrollHeight - 1))) return;
+        element = element.parentElement;
+      }
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (!frame) target = window.scrollY;
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
+      const next = Math.max(0, Math.min(max, target + delta));
+      if (next === target) return;
+      event.preventDefault();
+      target = next;
+      if (!frame) frame = requestAnimationFrame(animate);
+    };
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', cancel, { passive: true });
+    window.addEventListener('pointerdown', cancel, { passive: true });
+    window.addEventListener('keydown', cancel);
+    media.addEventListener('change', cancel);
+    return () => {
+      cancel();
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', cancel);
+      window.removeEventListener('pointerdown', cancel);
+      window.removeEventListener('keydown', cancel);
+      media.removeEventListener('change', cancel);
+    };
+  }, []);
+
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('.site-shell section'));
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const viewportHeight = window.innerHeight;
+      sections.forEach((section) => {
+        const rect = section.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > viewportHeight) return;
+        const progress = (viewportHeight / 2 - (rect.top + rect.height / 2)) / (viewportHeight + rect.height);
+        section.style.setProperty('--scene-shift', `${Math.max(-1, Math.min(1, progress * 2)) * 11}%`);
+      });
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const syncMotion = () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      sections.forEach(section => section.style.removeProperty('--scene-shift'));
+      if (!media.matches) {
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        schedule();
+      }
+    };
+    syncMotion();
+    media.addEventListener('change', syncMotion);
+    return () => {
+      media.removeEventListener('change', syncMotion);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame) cancelAnimationFrame(frame);
+      sections.forEach(section => section.style.removeProperty('--scene-shift'));
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const headings = document.querySelectorAll<HTMLElement>('.site-shell section:not(#top) h2');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('section-heading-revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    headings.forEach(heading => observer.observe(heading));
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!selectedProduct) return;
@@ -229,7 +352,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="site-shell min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* NAVBAR */}
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
@@ -249,7 +372,7 @@ export default function App() {
             </div>
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+          <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600">
             <a href="#services" className="hover:text-sky-600 transition-colors">Services</a>
             <a href="#products" className="hover:text-sky-600 transition-colors">Products</a>
             <a href="#reviews" className="hover:text-sky-600 transition-colors">Reviews</a>
@@ -257,7 +380,7 @@ export default function App() {
             <a href="#contact" className="hover:text-sky-600 transition-colors">Contact</a>
           </nav>
 
-          <div className="hidden md:flex items-center gap-2.5">
+          <div className="hidden lg:flex items-center gap-2.5">
             <a
               href={SITE_CONFIG.instagramUrl}
               target="_blank"
@@ -285,19 +408,23 @@ export default function App() {
             </a>
           </div>
 
+          <div className="flex items-center gap-1">
+          <button type="button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} className="theme-toggle rounded-xl p-2.5 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-500">{theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}</button>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100"
+            aria-expanded={mobileMenuOpen}
+            className="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100"
             aria-label="Toggle Menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
+          </div>
         </div>
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
+          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
             <a href="#services" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Services</a>
             <a href="#products" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Products</a>
             <a href="#reviews" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Google Reviews</a>
@@ -317,140 +444,29 @@ export default function App() {
       </header>
 
       {/* HERO SECTION */}
-      <section id="top" className="relative overflow-hidden bg-[#0B1220] text-white">
-        <div
-          className="absolute inset-0 opacity-25 pointer-events-none"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 20% 25%, rgba(2,163,254,0.45), transparent 45%), radial-gradient(circle at 80% 75%, rgba(245,158,11,0.28), transparent 45%)',
-          }}
-        />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-              className="lg:col-span-7 space-y-6"
-            >
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold tracking-wide">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                Trusted Electrical Liaisoning &amp; Approval Partner
-              </div>
-
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">
-                Powering Industries with{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-cyan-300">
-                  Hassle-Free Electrical Approvals
-                </span>
-              </h1>
-
-              <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
-                From new <strong className="text-white">HT &amp; LT power connections</strong> and{' '}
-                <strong className="text-white">CEI electrical inspector clearances</strong> to{' '}
-                <strong className="text-white">Transformer / Line Work</strong> and{' '}
-                <strong className="text-white">Government Industrial Subsidies</strong> — PowerHans Electricals handles every stage with speed, accuracy, and complete transparency.
-              </p>
-
-              <p lang="gu" className="text-sm leading-relaxed text-slate-200">સુરત અને આસપાસના ઉદ્યોગો માટે HT / LT વીજ કનેક્શન, CEI મંજૂરી, ટ્રાન્સફોર્મર અને સબસિડી અંગે માર્ગદર્શન માટે સંપર્ક કરો.</p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <a
-                  href="#contact"
-                  className="px-6 py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition-all flex items-center gap-2 shadow-lg shadow-sky-500/25"
-                >
-                  Send Project Inquiry
-                  <ArrowRight className="w-4 h-4" />
-                </a>
-                <a
-                  href="#services"
-                  className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm transition-all"
-                >
-                  Explore Our Services
-                </a>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-white/10">
-                {[
-                  { label: 'HT & LT', sub: 'New & Load Ext.' },
-                  { label: 'CEI / TLE', sub: 'Drawings & Safety' },
-                  { label: 'TC / TR', sub: 'Meter & Line Work' },
-                  { label: 'Subsidy', sub: 'Industrial & Solar' },
-                ].map((stat) => (
-                  <div key={stat.label} className="bg-white/5 border border-white/10 rounded-xl p-3">
-                    <div className="text-base font-extrabold text-sky-400">{stat.label}</div>
-                    <div className="text-[11px] text-slate-300 font-medium">{stat.sub}</div>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Right Highlight Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="lg:col-span-5"
-            >
-              <div className="bg-white/5 backdrop-blur-xl border border-white/15 rounded-2xl p-6 sm:p-7 space-y-5 shadow-2xl">
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center">
-                      <Zap className="w-5 h-5 text-sky-400" />
-                    </div>
-                    <div>
-                      <h2 className="text-sm font-bold text-white">Single-Window Execution</h2>
-                      <p className="text-xs text-slate-400">End-to-End DISCOM &amp; CEI Tracking</p>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
-                    Project support
-                  </span>
-                </div>
-
-                <ul className="space-y-3 text-xs sm:text-sm text-slate-200">
-                  {[
-                    'Complete HT / LT File Preparation & Online DISCOM Submission',
-                    'IFP, Survey, Quotation, Agreement & Meter Release Follow-up',
-                    'Electrical Drawings & Chief Electrical Inspector (CEI) Approval',
-                    'Post-Connection Industrial & Solar Subsidy Documentation',
-                    'Dedicated Project Tracking & Timely Client Updates',
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="pt-2 flex flex-wrap gap-2">
-                  <a
-                    href={SITE_CONFIG.instagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-bold flex items-center justify-center gap-2 transition-colors"
-                  >
-                    <Instagram className="w-4 h-4 text-pink-400" />
-                    Instagram
-                  </a>
-                  <a
-                    href={SITE_CONFIG.facebookUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-bold flex items-center justify-center gap-2 transition-colors"
-                  >
-                    <Facebook className="w-4 h-4 text-blue-400" />
-                    Facebook
-                  </a>
-                </div>
-              </div>
-            </motion.div>
+      <section id="top" className="hero-panel relative overflow-hidden text-white">
+        <div aria-hidden="true" className="hero-grid" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:py-28">
+          <div className="lg:col-span-7">
+            <div className="hero-eyebrow"><span className="hero-dot" /> ELECTRICAL SOLUTIONS · SURAT</div>
+            <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">Powering your next <span className="hero-highlight">big move.</span></h1>
+            <p className="mt-6 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">From HT and LT connections to electrical approvals and industrial equipment, PowerHans helps businesses find the right support for their power requirements.</p>
+            <p lang="gu" className="mt-4 max-w-xl text-sm leading-6 text-slate-300">ઉદ્યોગો માટે વીજ કનેક્શન, મંજૂરી અને ઇલેક્ટ્રિકલ પ્રોડક્ટ્સ માટે એક જ જગ્યાએ સંપર્ક કરો.</p>
+            <div className="mt-8 flex flex-wrap gap-3"><a href="#contact" className="hero-primary inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-extrabold">Discuss your requirement <ArrowRight className="h-4 w-4" /></a><a href="#products" className="hero-secondary inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold">Explore products <ArrowRight className="h-4 w-4" /></a></div>
+            <div className="hero-bottom mt-12 flex flex-wrap gap-x-8 gap-y-4 border-t border-white/10 pt-6 text-xs font-semibold text-slate-300"><span>HT / LT connections</span><span>Approvals &amp; subsidy</span><span>Industrial equipment</span></div>
+          </div>
+          <div className="hero-showcase lg:col-span-5">
+            <div className="hero-showcase-head"><div><span className="hero-label">POWERHANS ELECTRICALS</span><h2 className="mt-2 text-2xl font-extrabold">Power, made practical.</h2></div><div className="hero-bolt"><Zap className="h-6 w-6" /></div></div>
+            <p className="mt-3 text-sm leading-6 text-slate-300">Solutions for connections, approvals and equipment — tailored to your site.</p>
+            <div className="mt-6 grid grid-cols-2 gap-3">{[{ title: 'Connections', detail: 'HT · LT · Temporary' }, { title: 'Approvals', detail: 'DG Set · EI' }, { title: 'Equipment', detail: 'Transformer · VCB · HTMC' }, { title: 'More support', detail: 'Solar · Subsidy · Underground' }].map(item => <div key={item.title} className="hero-tile"><span className="hero-tile-mark" /><h3 className="mt-4 text-sm font-bold">{item.title}</h3><p className="mt-1 text-xs leading-5 text-slate-300">{item.detail}</p></div>)}</div>
+            <a href="#services" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-sky-300">Explore all services <ArrowRight className="h-4 w-4" /></a>
           </div>
         </div>
       </section>
 
       {/* SERVICES SECTION */}
-      <section id="services" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <section id="services" className="py-16 sm:py-24 w-full">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-12">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Our Core Services</span>
           <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-2 tracking-tight">
@@ -470,7 +486,7 @@ export default function App() {
                 href="#contact"
                 onClick={() => setFormState((prev) => ({ ...prev, service: service.title }))}
                 aria-label={`Enquire about ${service.title}`}
-                className={`group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${style.border}`}
+                className={`service-card group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${style.border}`}
               >
                 <div>
                   <div className="mb-4 flex items-center justify-between gap-2">
@@ -489,6 +505,7 @@ export default function App() {
               </a>
             );
           })}
+        </div>
         </div>
       </section>
 
@@ -516,7 +533,7 @@ export default function App() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {PRODUCTS.map((product, index) => (
-              <button type="button" key={product.id} onClick={() => setSelectedProduct(product)} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600">
+              <button type="button" key={product.id} onClick={() => setSelectedProduct(product)} className="product-card group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600">
                 <div role="img" aria-label={`${product.name}, illustrative image`} className="aspect-square bg-slate-100 transition-transform duration-300 group-hover:scale-[1.03]" style={{ backgroundImage: 'url(/products-catalog.png)', backgroundSize: '300% 200%', backgroundPosition: product.imagePosition }} />
                 <div className="relative bg-white p-5">
                   <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-sky-700"><span>{product.category}</span><span className="text-slate-400">0{index + 1}</span></div>
@@ -532,7 +549,8 @@ export default function App() {
       </section>
 
       {/* WHY POWERHANS & INDUSTRIES */}
-      <section id="why-us" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <section id="why-us" className="py-16 sm:py-24 w-full">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-6 space-y-5">
             <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Why Choose PowerHans</span>
@@ -598,6 +616,7 @@ export default function App() {
             </div>
           </div>
         </div>
+        </div>
       </section>
 
       {/* GOOGLE REVIEWS SECTION */}
@@ -657,7 +676,8 @@ export default function App() {
       </section>
 
       {/* INSTAGRAM 6 LATEST POSTS SECTION */}
-      <section id="instagram" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <section id="instagram" className="py-16 sm:py-24 w-full">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-pink-600">Latest Updates</span>
@@ -726,6 +746,7 @@ export default function App() {
               </div>
             </a>
           ))}
+        </div>
         </div>
       </section>
 
