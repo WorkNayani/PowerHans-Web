@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Zap,
   ShieldCheck,
@@ -21,17 +21,16 @@ import {
   Sparkles,
   Package,
   Star,
-  Cpu,
 } from 'lucide-react';
 import {
   SITE_CONFIG,
   SERVICES,
   PRODUCTS,
-  GOOGLE_REVIEWS,
-  INSTAGRAM_POSTS,
-  PROCESS_STEPS,
+  GoogleReviewItem,
+  InstagramPostItem,
   INDUSTRIES,
   ServiceItem,
+  ProductItem,
 } from './data/siteConfig';
 
 const accentStyles: Record<ServiceItem['accent'], { badge: string; iconBg: string; border: string }> = {
@@ -69,15 +68,17 @@ const accentStyles: Record<ServiceItem['accent'], { badge: string; iconBg: strin
 
 export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [liveReviews, setLiveReviews] = useState(GOOGLE_REVIEWS);
-  const [liveRating, setLiveRating] = useState(SITE_CONFIG.googleRating);
-  const [liveReviewCount, setLiveReviewCount] = useState(SITE_CONFIG.googleReviewCount);
-  const [liveInstaPosts, setLiveInstaPosts] = useState(INSTAGRAM_POSTS);
+  const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
+  const reduceMotion = useReducedMotion();
+  const [liveReviews, setLiveReviews] = useState<GoogleReviewItem[]>([]);
+  const [liveRating, setLiveRating] = useState<number | null>(null);
+  const [liveReviewCount, setLiveReviewCount] = useState<number | null>(null);
+  const [liveInstaPosts, setLiveInstaPosts] = useState<InstagramPostItem[]>([]);
   const [formState, setFormState] = useState({
     name: '',
     phone: '',
     company: '',
-    service: 'HT Power Connections',
+    service: 'HT Connections',
     village: '',
     address: '',
     message: '',
@@ -86,6 +87,29 @@ export default function App() {
   const [apiError, setApiError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!selectedProduct) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const closeButton = document.getElementById('product-drawer-close');
+    closeButton?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedProduct(null);
+      if (event.key === 'Tab') {
+        const drawer = document.getElementById('product-drawer');
+        const focusable = drawer?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => { document.removeEventListener('keydown', onKeyDown); document.body.style.overflow = previousOverflow; previousFocus?.focus(); };
+  }, [selectedProduct]);
 
   const normalizeIndianPhone = (raw: string) => {
     const digits = raw.replace(/\D/g, '');
@@ -163,6 +187,7 @@ export default function App() {
     if (Object.keys(errors).length > 0) return;
 
     setSubmitting(true);
+    let crmSaved = false;
     try {
       const res = await fetch(`${SITE_CONFIG.crmApiBaseUrl}/api/public/inquiry`, {
         method: 'POST',
@@ -177,16 +202,10 @@ export default function App() {
           message: formState.message.trim(),
         }),
       });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => null);
-        if (errData?.error) {
-          setApiError(errData.error);
-          setSubmitting(false);
-          return;
-        }
-      }
+      if (!res.ok) throw new Error("Inquiry could not be saved");
+      crmSaved = true;
     } catch {
-      // Proceed to WhatsApp even if backend is waking up
+      setApiError("We could not save your inquiry. Please send the prepared WhatsApp message or call us.");
     } finally {
       setSubmitting(false);
     }
@@ -197,14 +216,14 @@ export default function App() {
       `Phone: ${cleanPhone}`,
       formState.company.trim() ? `Company / Firm: ${formState.company.trim()}` : '',
       `Service Needed: ${formState.service}`,
-      formState.village.trim() ? `Village: ${formState.village.trim()}` : '',
+      formState.village.trim() ? `Area: ${formState.village.trim()}` : '',
       formState.address.trim() ? `Site Address: ${formState.address.trim()}` : '',
       formState.message.trim() ? `Details: ${formState.message.trim()}` : '',
     ]
       .filter(Boolean)
       .join('\n');
 
-    setSubmitted(true);
+    setSubmitted(crmSaved);
     const waUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
@@ -233,7 +252,6 @@ export default function App() {
           <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
             <a href="#services" className="hover:text-sky-600 transition-colors">Services</a>
             <a href="#products" className="hover:text-sky-600 transition-colors">Products</a>
-            <a href="#process" className="hover:text-sky-600 transition-colors">Process</a>
             <a href="#reviews" className="hover:text-sky-600 transition-colors">Reviews</a>
             <a href="#instagram" className="hover:text-sky-600 transition-colors">Instagram</a>
             <a href="#contact" className="hover:text-sky-600 transition-colors">Contact</a>
@@ -282,7 +300,6 @@ export default function App() {
           <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
             <a href="#services" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Services</a>
             <a href="#products" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Products</a>
-            <a href="#process" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Process</a>
             <a href="#reviews" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Google Reviews</a>
             <a href="#instagram" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Instagram</a>
             <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Office &amp; Contact</a>
@@ -335,6 +352,8 @@ export default function App() {
                 <strong className="text-white">Government Industrial Subsidies</strong> — PowerHans Electricals handles every stage with speed, accuracy, and complete transparency.
               </p>
 
+              <p lang="gu" className="text-sm leading-relaxed text-slate-200">સુરત અને આસપાસના ઉદ્યોગો માટે HT / LT વીજ કનેક્શન, CEI મંજૂરી, ટ્રાન્સફોર્મર અને સબસિડી અંગે માર્ગદર્શન માટે સંપર્ક કરો.</p>
+
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <a
                   href="#contact"
@@ -385,7 +404,7 @@ export default function App() {
                     </div>
                   </div>
                   <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
-                    Verified
+                    Project support
                   </span>
                 </div>
 
@@ -438,48 +457,36 @@ export default function App() {
             Everything Your Business Needs for Power &amp; Approvals
           </h2>
           <p className="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
-            Whether you are setting up a new textile unit, expanding factory load, or claiming industrial subsidies, we manage every technical and regulatory step.
+            Explore electrical connection, approval, underground work and subsidy support for your project.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {SERVICES.map((service) => {
             const style = accentStyles[service.accent];
             return (
-              <div
+              <a
                 key={service.id}
-                className={`bg-white rounded-2xl border border-slate-200 ${style.border} p-6 shadow-xs hover:shadow-lg transition-all flex flex-col justify-between`}
+                href="#contact"
+                onClick={() => setFormState((prev) => ({ ...prev, service: service.title }))}
+                aria-label={`Enquire about ${service.title}`}
+                className={`group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${style.border}`}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${style.badge}`}>
+                  <div className="mb-4 flex items-center justify-between gap-2">
+                    <span className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${style.badge}`}>
                       {service.badge}
                     </span>
-                    <div className={`w-9 h-9 rounded-xl ${style.iconBg} text-white flex items-center justify-center shadow-xs`}>
-                      <Zap className="w-4 h-4" />
+                    <div className={`flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-xs ${style.iconBg}`}>
+                      <Zap className="h-4 w-4" />
                     </div>
                   </div>
                   <h3 className="text-lg font-extrabold text-slate-900">{service.title}</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">{service.summary}</p>
-                  <ul className="mt-4 pt-4 border-t border-slate-100 space-y-2">
-                    {service.highlights.map((h) => (
-                      <li key={h} className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                        {h}
-                      </li>
-                    ))}
-                  </ul>
                 </div>
-
-                <a
-                  href="#contact"
-                  onClick={() => setFormState((prev) => ({ ...prev, service: service.title }))}
-                  className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-sky-600 hover:text-sky-700"
-                >
-                  Enquire for {service.badge}
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </a>
-              </div>
+                <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-sky-600 group-hover:text-sky-700">
+                  Enquire now <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                </span>
+              </a>
             );
           })}
         </div>
@@ -495,7 +502,7 @@ export default function App() {
                 Industrial Products &amp; Transformers
               </h2>
               <p className="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
-                Quality-certified electrical equipment supplied with installation, testing, and DISCOM / CEI compliance support.
+                Electrical equipment supplied with installation, testing, and DISCOM / CEI coordination support.
               </p>
             </div>
             <a
@@ -507,71 +514,20 @@ export default function App() {
             </a>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {PRODUCTS.map((product) => (
-              <div
-                key={product.id}
-                className="bg-slate-50 rounded-2xl border border-slate-200 hover:border-sky-300 p-5 flex flex-col justify-between transition-all hover:shadow-md"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">
-                      {product.category}
-                    </span>
-                    <Cpu className="w-5 h-5 text-sky-600" />
-                  </div>
-                  <h3 className="text-base font-extrabold text-slate-900">{product.name}</h3>
-                  <p className="text-[11px] font-bold text-indigo-600 mt-1">{product.capacityOrSpec}</p>
-                  <p className="text-xs text-slate-600 mt-2.5 leading-relaxed">{product.description}</p>
-                  <ul className="mt-4 pt-3 border-t border-slate-200/80 space-y-1.5">
-                    {product.features.map((f) => (
-                      <li key={f} className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {PRODUCTS.map((product, index) => (
+              <button type="button" key={product.id} onClick={() => setSelectedProduct(product)} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600">
+                <div role="img" aria-label={`${product.name}, illustrative image`} className="aspect-square bg-slate-100 transition-transform duration-300 group-hover:scale-[1.03]" style={{ backgroundImage: 'url(/products-catalog.png)', backgroundSize: '300% 200%', backgroundPosition: product.imagePosition }} />
+                <div className="relative bg-white p-5">
+                  <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-sky-700"><span>{product.category}</span><span className="text-slate-400">0{index + 1}</span></div>
+                  <h3 className="mt-2 text-lg font-extrabold text-slate-900">{product.name}</h3>
+                  <p className="mt-2 text-sm text-slate-600">{product.description}</p>
+                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-sky-700">View details <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
                 </div>
-
-                <a
-                  href="#contact"
-                  onClick={() => setFormState((prev) => ({ ...prev, service: product.name }))}
-                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-sky-600 hover:text-sky-700"
-                >
-                  Enquire for {product.category}
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </a>
-              </div>
+              </button>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* PROCESS SECTION */}
-      <section id="process" className="bg-slate-900 text-white py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-12">
-            <span className="text-xs font-bold uppercase tracking-widest text-sky-400">How We Work</span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold mt-2 tracking-tight">
-              A Clear, 4-Step Approval Workflow
-            </h2>
-            <p className="text-slate-300 text-sm sm:text-base mt-3">
-              No confusion, no repeated office visits. We track every milestone from file registration to final energization.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {PROCESS_STEPS.map((item) => (
-              <div
-                key={item.step}
-                className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-3 hover:bg-white/10 transition-colors"
-              >
-                <span className="text-3xl font-extrabold text-sky-400 font-mono block">{item.step}</span>
-                <h3 className="text-base font-bold text-white">{item.title}</h3>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{item.description}</p>
-              </div>
-            ))}
-          </div>
+          <p className="mt-4 text-xs text-slate-500">Product images are illustrative. Models and specifications are confirmed on enquiry.</p>
         </div>
       </section>
 
@@ -591,7 +547,7 @@ export default function App() {
               {[
                 {
                   icon: ShieldCheck,
-                  title: '100% Statutory Compliance',
+                  title: 'Statutory Compliance Support',
                   desc: 'Accurate filings, drawings, and CEI safety clearances.',
                 },
                 {
@@ -653,7 +609,7 @@ export default function App() {
               <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-2 tracking-tight">
                 Google Reviews &amp; Client Feedback
               </h2>
-              <div className="flex items-center gap-2 mt-2">
+              {liveRating !== null && liveReviewCount !== null && <div className="flex items-center gap-2 mt-2">
                 <span className="text-base font-extrabold text-slate-900">{liveRating.toFixed(1)}</span>
                 <div className="flex items-center gap-0.5 text-amber-500">
                   {Array.from({ length: 5 }).map((_, idx) => (
@@ -663,7 +619,7 @@ export default function App() {
                 <span className="text-xs font-bold text-slate-700">
                   {liveReviewCount} Google reviews • Surat, Gujarat
                 </span>
-              </div>
+              </div>}
             </div>
             <a
               href={SITE_CONFIG.googleReviewUrl}
@@ -671,7 +627,7 @@ export default function App() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold shadow-xs transition-colors shrink-0 self-start md:self-auto"
             >
-              View / Write Google Review
+              View Google Reviews
               <ExternalLink className="w-3.5 h-3.5 text-sky-600" />
             </a>
           </div>
@@ -709,7 +665,7 @@ export default function App() {
               From Our Instagram ({SITE_CONFIG.instagramHandle})
             </h2>
             <p className="text-slate-600 text-sm mt-2">
-              Recent site energizations, CEI clearances, transformer installations &amp; subsidy milestones.
+              Follow our Instagram page for PowerHans updates.
             </p>
           </div>
           <a
@@ -824,7 +780,7 @@ export default function App() {
                   <Mail className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Email</div>
-                    <div className="text-sm font-semibold text-slate-900 mt-0.5">{SITE_CONFIG.email}</div>
+                    <a href={`mailto:${SITE_CONFIG.email}`} className="text-sm font-semibold text-slate-900 mt-0.5 hover:text-sky-600">{SITE_CONFIG.email}</a>
                   </div>
                 </div>
 
@@ -880,7 +836,7 @@ export default function App() {
                 {submitted && (
                   <div className="mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-800 font-semibold flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    Thank you! Your inquiry has been registered in our CRM and prepared for WhatsApp.
+                    Your inquiry has been received. Please also send the prepared WhatsApp message if the window opens.
                   </div>
                 )}
 
@@ -947,6 +903,7 @@ export default function App() {
                         onChange={(e) => setFormState({ ...formState, service: e.target.value })}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-sky-500"
                       >
+                        {PRODUCTS.map((product) => <option key={product.id} value={product.name}>{product.name}</option>)}
                         {SERVICES.map((s) => (
                           <option key={s.id} value={s.title}>
                             {s.title}
@@ -958,7 +915,7 @@ export default function App() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Village</label>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Area</label>
                       <input
                         type="text"
                         placeholder="e.g. Kim, Pipodara, Mota Varachha"
@@ -1005,8 +962,39 @@ export default function App() {
         </div>
       </section>
 
+      <div className="fixed bottom-0 inset-x-0 z-40 flex gap-2 border-t border-slate-200 bg-white p-3 shadow-lg md:hidden">
+        <a href={SITE_CONFIG.telHref} className="flex-1 rounded-xl bg-slate-900 py-3 text-center text-sm font-bold text-white">Call</a>
+        <a href={`https://wa.me/${SITE_CONFIG.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="flex-1 rounded-xl bg-emerald-700 py-3 text-center text-sm font-bold text-white">WhatsApp</a>
+      </div>
+
+      <AnimatePresence>
+        {selectedProduct && (
+          <div className="fixed inset-0 z-[100] flex items-end justify-center">
+            <motion.div className="absolute inset-0 bg-slate-950/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setSelectedProduct(null)} aria-hidden="true" />
+            <motion.aside id="product-drawer" role="dialog" aria-modal="true" aria-labelledby="product-drawer-title"
+              initial={reduceMotion ? { opacity: 0 } : { y: '100%' }} animate={reduceMotion ? { opacity: 1 } : { y: 0 }} exit={reduceMotion ? { opacity: 0 } : { y: '100%' }} transition={{ duration: reduceMotion ? 0.15 : 0.32, ease: 'easeOut' }}
+              className="relative flex max-h-[90vh] max-h-[90dvh] w-[94%] max-w-6xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:w-[90%]">
+              <div className="shrink-0 border-b border-slate-200 px-5 pb-3 pt-3 sm:px-8">
+                <div aria-hidden="true" className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300" />
+                <div className="flex items-center justify-between gap-4"><span className="text-xs font-bold uppercase tracking-widest text-sky-700">Product details</span><button id="product-drawer-close" type="button" onClick={() => setSelectedProduct(null)} aria-label="Close product details" className="rounded-full p-2 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600"><X className="h-5 w-5" /></button></div>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                <div className="grid items-start gap-5 p-5 sm:gap-8 sm:p-8 md:grid-cols-2">
+                  <div role="img" aria-label={`${selectedProduct.name}, illustrative image`} className="mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-2xl bg-slate-100" style={{ backgroundImage: 'url(/products-catalog.png)', backgroundSize: '300% 200%', backgroundPosition: selectedProduct.imagePosition }} />
+                  <div className="space-y-5"><div><p className="text-xs font-bold uppercase tracking-wider text-sky-700">{selectedProduct.category}</p><h2 id="product-drawer-title" className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">{selectedProduct.name}</h2><p className="mt-3 leading-relaxed text-slate-600">{selectedProduct.description}</p></div>
+                    <div className="rounded-2xl border border-sky-100 bg-sky-50 p-5"><h3 className="font-bold text-slate-900">Tell us what you need</h3><p className="mt-1 text-sm text-slate-600">Share these details for a suitable quotation:</p><ul className="mt-4 space-y-3">{selectedProduct.features.map(feature => <li key={feature} className="flex gap-2 text-sm text-slate-700"><CheckCircle2 className="h-4 w-4 shrink-0 text-sky-600" />{feature}</li>)}</ul></div>
+                    <p className="text-xs text-slate-500">Illustrative image. Availability and specifications are confirmed on enquiry.</p>
+                  </div>
+                </div>
+              </div>
+              <div className="shrink-0 border-t border-slate-200 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8"><a href="#contact" onClick={() => { setFormState(prev => ({ ...prev, service: selectedProduct.name })); setSelectedProduct(null); }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3.5 text-sm font-bold text-white hover:bg-sky-700 sm:ml-auto sm:w-auto">Enquire about {selectedProduct.name}<ArrowRight className="h-4 w-4" /></a></div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+
       {/* FOOTER */}
-      <footer className="bg-[#0B1220] text-slate-400 py-10 border-t border-white/10">
+      <footer className="bg-[#0B1220] text-slate-400 py-10 pb-24 md:pb-10 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <img src="/logo-icon.png" alt={SITE_CONFIG.brandName} className="w-7 h-7 rounded-lg bg-white/10 p-1" />

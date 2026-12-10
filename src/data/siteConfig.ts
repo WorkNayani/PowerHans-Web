@@ -2,25 +2,25 @@ export const SITE_CONFIG = {
   brandName: 'PowerHans Electricals',
   shortName: 'PowerHans',
   tagline: 'Electrical Engineer in Surat — HT/LT Connections, Transformers, VCB & Subsidy Experts',
-  domainUrl: 'https://powerhanselectricals.com/',
+  domainUrl: 'https://www.powerhanselectricals.com/',
   cityRegion: 'Mota Varachha, Surat, Gujarat',
   officeAddress: '205, Radhika Optima, Yamuna Chowk, Mota Varachha, Surat, Gujarat 394101',
   phoneDisplay: '+91 89389 82782',
   telHref: 'tel:+918938982782',
   whatsappNumber: '918938982782', // Digits only with country code
-  email: 'info@powerhanselectricals.com',
+  email: 'powerhanselectricals@gmail.com',
   workingHours: 'Mon – Sat: 9:00 AM – 7:00 PM',
   googleRating: 4.9,
   googleReviewCount: 17,
   googleMapEmbedUrl:
     'https://maps.google.com/maps?q=Radhika+Optima,+Yamuna+Chowk,+Mota+Varachha,+Surat,+Gujarat+394101&t=&z=16&ie=UTF8&iwloc=&output=embed',
   googleMapsUrl:
-    'https://www.google.com/maps/search/?api=1&query=Powerhans+Electricals+Radhika+Optima+Yamuna+Chowk+Mota+Varachha+Surat+394101',
+    'https://www.google.com/maps/place/POWERHANS+ELECTRICALS/data=!4m6!3m5!1s0x3be04f5782fe9a8d:0x72cba852a32ce49c!8m2!3d21.2322237!4d72.8786589!16s%2Fg%2F11ygqq4vdd',
   googleReviewUrl:
-    'https://www.google.com/search?gs_ssp=eJzj4tVP1zc0rEwvLDQpS0kxYLRSNagwTko1MEkzNbcwSku1TLRIsTKoMDdKTkq0MDVKNDZKTjWxTPYSLcgvTy3KSMwrVkjNSU0uKcpMTswpBgCEhRiV&q=powerhans+electricals&ie=UTF-8',
+    'https://www.google.com/maps/place/POWERHANS+ELECTRICALS/data=!4m6!3m5!1s0x3be04f5782fe9a8d:0x72cba852a32ce49c!8m2!3d21.2322237!4d72.8786589!16s%2Fg%2F11ygqq4vdd',
   instagramHandle: '@powerhanselectricals',
-  instagramUrl: 'https://www.instagram.com/powerhanselectricals?bqrl=c2NoOGc0cHNwMHpx',
-  facebookUrl: 'https://www.facebook.com/share/1ds6ovVuPH/',
+  instagramUrl: 'https://www.instagram.com/powerhanselectricals/',
+  facebookUrl: 'https://www.facebook.com/people/Powerhans-Electricals/pfbid02xVsNnt2Yx4bvH8sGXMHz9PMxavrQqrFaWL47VmHTLXbpikC7Y2yKv3mGdANUCUMbl/',
   // Optional Live Feed Integrations (set via .env or here to auto-fetch live data)
   instagramAccessToken: (import.meta as any).env?.VITE_INSTAGRAM_TOKEN || '',
   googleReviewsEndpoint: (import.meta as any).env?.VITE_GOOGLE_REVIEWS_ENDPOINT || '',
@@ -37,138 +37,32 @@ export interface ServiceItem {
 }
 
 export const SERVICES: ServiceItem[] = [
-  {
-    id: 'ht-connection',
-    badge: 'High Tension',
-    title: 'HT Power Connections',
-    summary:
-      'Complete end-to-end execution for High Tension (HT) industrial power connections from initial file readiness to transformer energization.',
-    highlights: [
-      'File Ready, IFP & Site Survey',
-      'Online DISCOM Application & TLE',
-      'Electrical Drawing & CEI Approval',
-      'Work Completion & TR Release',
-    ],
-    accent: 'sky',
-  },
-  {
-    id: 'lt-connection',
-    badge: 'Low Tension',
-    title: 'LT Industrial & Commercial',
-    summary:
-      'Fast-track Low Tension (LT) load sanction, load enhancement, and meter release for factories, textile units, and commercial buildings.',
-    highlights: [
-      'Online App & Load Assessment',
-      'Quotation & Agreement Processing',
-      'Line Work & Transformer Coordination',
-      'TC & Final TR Testing Release',
-    ],
-    accent: 'indigo',
-  },
-  {
-    id: 'subsidy',
-    badge: 'Govt. Subsidy',
-    title: 'Industrial & Solar Subsidy',
-    summary:
-      'Dedicated subsidy consultancy ensuring accurate documentation, timely query resolution, and maximum eligible government benefits.',
-    highlights: [
-      'Eligibility & Document Verification',
-      'Online Subsidy Portal Filing',
-      'Query Resolution & CA/CEI Sync',
-      'End-to-End Approval Tracking',
-    ],
-    accent: 'amber',
-  },
-  {
-    id: 'temporary',
-    badge: 'Short-Term',
-    title: 'Temporary Connections',
-    summary:
-      'Quick temporary power connections for new construction sites and industrial setups, with seamless conversion to permanent LT or HT.',
-    highlights: [
-      'Rapid App & SR Registration',
-      'Sub-Division & Survey Clearance',
-      'Quotation & Quick Meter Release',
-      'Smooth Permanent Conversion',
-    ],
-    accent: 'emerald',
-  },
-  {
-    id: 'cei-drawing',
-    badge: 'Compliance',
-    title: 'CEI & Electrical Drawings',
-    summary:
-      'Authorized electrical layout drawings, safety compliance audits, and Chief Electrical Inspector (CEI) approvals without delays.',
-    highlights: [
-      'Single Line & Substation Drawings',
-      'CEI Inspection Coordination',
-      'Earthing & Safety Testing',
-      'Statutory Compliance Clearance',
-    ],
-    accent: 'violet',
-  },
-  {
-    id: 'turnkey-work',
-    badge: 'Execution',
-    title: 'Transformer & VCB Service',
-    summary:
-      'Reliable on-site electrical infrastructure execution including Transformer & VCB installation, servicing, cabling, and DISCOM liaisoning.',
-    highlights: [
-      'Transformer Erection & Servicing',
-      'VCB Testing & Maintenance',
-      'HT / LT Overhead & Cable Line Work',
-      'Post-Energization Technical Support',
-    ],
-    accent: 'cyan',
-  },
+  { id: 'ht', badge: 'High tension', title: 'HT Connections', summary: 'Support for high tension power connection requirements for industrial and commercial projects.', highlights: ['New HT connections', 'Load enhancement guidance', 'Industrial power requirements'], accent: 'sky' },
+  { id: 'lt', badge: 'Low tension', title: 'LT Connections', summary: 'Assistance with low tension electricity connection requirements for businesses and facilities.', highlights: ['New LT connections', 'Load enhancement guidance', 'Commercial and industrial needs'], accent: 'indigo' },
+  { id: 'temporary', badge: 'Short term', title: 'Temporary Connections', summary: 'Power connection assistance for temporary site and project requirements.', highlights: ['Construction sites', 'Short-term power needs', 'Project site requirements'], accent: 'emerald' },
+  { id: 'dg', badge: 'Generator', title: 'DG Set Approval', summary: 'Guidance and coordination for diesel generator approval requirements.', highlights: ['DG set requirements', 'Approval documentation', 'Site-specific guidance'], accent: 'amber' },
+  { id: 'industrial-solar', badge: 'Energy solutions', title: 'Industrial & Solar', summary: 'Electrical assistance for industrial facilities and solar project requirements.', highlights: ['Industrial electrical needs', 'Solar project support', 'Site-specific requirements'], accent: 'cyan' },
+  { id: 'subsidy', badge: 'Consultancy', title: 'Subsidy', summary: 'Guidance on industrial and solar subsidy applications, subject to applicable scheme eligibility.', highlights: ['Eligibility guidance', 'Document requirements', 'Application assistance'], accent: 'amber' },
+  { id: 'underground', badge: 'Cable work', title: 'Underground', summary: 'Assistance with underground electrical cable work for site and power distribution needs.', highlights: ['Underground cable requirements', 'Industrial and commercial sites', 'Site-specific planning'], accent: 'indigo' },
+  { id: 'ei', badge: 'Electrical inspection', title: 'EI Approval', summary: 'Support for electrical inspector approval and related documentation requirements.', highlights: ['Electrical inspection requirements', 'Technical documentation', 'Approval coordination'], accent: 'violet' },
 ];
 
 export interface ProductItem {
   id: string;
   category: string;
   name: string;
-  capacityOrSpec: string;
   description: string;
   features: string[];
+  imagePosition: string;
 }
 
 export const PRODUCTS: ProductItem[] = [
-  {
-    id: 'prod-transformer',
-    category: 'Power Distribution',
-    name: 'Distribution & Power Transformers',
-    capacityOrSpec: '25 KVA – 2500 KVA • 11kV / 22kV / 33kV',
-    description:
-      'High-efficiency oil-cooled and dry-type transformers engineered for industrial units, textile mills, and commercial substations.',
-    features: ['IS / BIS Compliant', 'Low Core & Load Losses', 'Supply + Erection & Servicing'],
-  },
-  {
-    id: 'prod-ht-lt-panels',
-    category: 'Switchgear',
-    name: 'HT / LT Control Panels & VCB',
-    capacityOrSpec: '11kV VCB • PCC • MCC • APFC Panels',
-    description:
-      'Custom-built power control centers, APFC capacitor panels, and VCB switchgear designed for safe, uninterrupted plant operation.',
-    features: ['CPRI Tested Designs', 'Power Factor Optimization', 'CEI Inspection Ready'],
-  },
-  {
-    id: 'prod-metering-ct-pt',
-    category: 'Metering',
-    name: 'Metering Cubicles & CT / PT Units',
-    capacityOrSpec: 'DISCOM Approved • 0.2s / 0.5s Class',
-    description:
-      'Precision outdoor and indoor metering cubicles with certified current & potential transformers for HT/LT billing accuracy.',
-    features: ['Utility Approved Specs', 'Weatherproof IP55 Enclosure', 'Calibration Certified'],
-  },
-  {
-    id: 'prod-earthing',
-    category: 'Protection',
-    name: 'Chemical Earthing & Lightning Protection',
-    capacityOrSpec: 'Copper Bonded / GI • Maintenance-Free',
-    description:
-      'Complete substation earthing grids and lightning arresters engineered to meet strict CEI safety & resistance norms.',
-    features: ['Low Earth Resistance', 'CEI Test Report Support', 'Long-Life Corrosion Resistance'],
-  },
+  { id: 'transformer', category: 'Power distribution', name: 'Transformer', imagePosition: '0% 0%', description: 'Transformers for industrial and commercial power distribution requirements.', features: ['Required capacity in kVA', 'Input and output voltage', 'Installation location and application'] },
+  { id: 'vcb', category: 'Switchgear', name: 'Vacuum Circuit Breaker', imagePosition: '50% 0%', description: 'Vacuum circuit breakers for switching and protection in electrical distribution systems.', features: ['System voltage and current', 'Protection and control requirements', 'New installation or replacement'] },
+  { id: 'htmc', category: 'Metering', name: 'HTMC', imagePosition: '100% 0%', description: 'High tension metering cubicles for industrial power metering applications.', features: ['Utility and site requirements', 'Metering and CT / PT details', 'Indoor or outdoor installation'] },
+  { id: 'cable', category: 'Power connection', name: 'Cable', imagePosition: '0% 100%', description: 'Electrical power cables selected for your equipment and site requirements.', features: ['Voltage and conductor size', 'Number of cores and length', 'Installation and application details'] },
+  { id: 'panel', category: 'Power distribution', name: 'Distribution Panel', imagePosition: '50% 100%', description: 'Distribution panels for organizing and controlling power across a facility.', features: ['Connected load and supply', 'Number of outgoing circuits', 'Site and enclosure requirements'] },
+  { id: 'drive', category: 'Motor control', name: 'UFD / VFD Drive', imagePosition: '100% 100%', description: 'Variable frequency drives for controlling motor speed in industrial applications.', features: ['Motor power in kW or HP', 'Supply voltage and phase', 'Motor and application details'] },
 ];
 
 export interface GoogleReviewItem {
