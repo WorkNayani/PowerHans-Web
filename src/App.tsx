@@ -455,7 +455,7 @@ export default function App() {
             <div className="mt-8 flex flex-wrap gap-3"><a href="#contact" className="hero-primary inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-extrabold">Discuss your requirement <ArrowRight className="h-4 w-4" /></a><a href="#products" className="hero-secondary inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold">Explore products <ArrowRight className="h-4 w-4" /></a></div>
             <div className="hero-bottom mt-12 flex flex-wrap gap-x-8 gap-y-4 border-t border-white/10 pt-6 text-xs font-semibold text-slate-300"><span>HT / LT connections</span><span>Approvals &amp; subsidy</span><span>Industrial equipment</span></div>
           </div>
-          <div className="hero-showcase lg:col-span-5">
+          <div className="hero-showcase glass-hero lg:col-span-5">
             <div className="hero-showcase-head"><div><span className="hero-label">POWERHANS ELECTRICALS</span><h2 className="mt-2 text-2xl font-extrabold">Power, made practical.</h2></div><div className="hero-bolt"><Zap className="h-6 w-6" /></div></div>
             <p className="mt-3 text-sm leading-6 text-slate-300">Solutions for connections, approvals and equipment — tailored to your site.</p>
             <div className="mt-6 grid grid-cols-2 gap-3">{[{ title: 'Connections', detail: 'HT · LT · Temporary' }, { title: 'Approvals', detail: 'DG Set · EI' }, { title: 'Equipment', detail: 'Transformer · VCB · HTMC' }, { title: 'More support', detail: 'Solar · Subsidy · Underground' }].map(item => <div key={item.title} className="hero-tile"><span className="hero-tile-mark" /><h3 className="mt-4 text-sm font-bold">{item.title}</h3><p className="mt-1 text-xs leading-5 text-slate-300">{item.detail}</p></div>)}</div>
@@ -486,7 +486,7 @@ export default function App() {
                 href="#contact"
                 onClick={() => setFormState((prev) => ({ ...prev, service: service.title }))}
                 aria-label={`Enquire about ${service.title}`}
-                className={`service-card group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${style.border}`}
+                className={`glass-panel service-card group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${style.border}`}
               >
                 <div>
                   <div className="mb-4 flex items-center justify-between gap-2">
@@ -533,9 +533,9 @@ export default function App() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {PRODUCTS.map((product, index) => (
-              <button type="button" key={product.id} onClick={() => setSelectedProduct(product)} className="product-card group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600">
+              <button type="button" key={product.id} onClick={() => setSelectedProduct(product)} className="glass-panel product-card group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600">
                 <div role="img" aria-label={`${product.name}, illustrative image`} className="aspect-square bg-slate-100 transition-transform duration-300 group-hover:scale-[1.03]" style={{ backgroundImage: 'url(/products-catalog.png)', backgroundSize: '300% 200%', backgroundPosition: product.imagePosition }} />
-                <div className="relative bg-white p-5">
+                <div className="relative product-card-body p-5">
                   <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-sky-700"><span>{product.category}</span><span className="text-slate-400">0{index + 1}</span></div>
                   <h3 className="mt-2 text-lg font-extrabold text-slate-900">{product.name}</h3>
                   <p className="mt-2 text-sm text-slate-600">{product.description}</p>
@@ -584,7 +584,7 @@ export default function App() {
                   desc: 'Deep experience with textile, GIDC & commercial power needs.',
                 },
               ].map((feat) => (
-                <div key={feat.title} className="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+                <div key={feat.title} className="glass-panel bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
                   <feat.icon className="w-5 h-5 text-sky-600 mb-2" />
                   <h3 className="text-sm font-bold text-slate-900">{feat.title}</h3>
                   <p className="text-xs text-slate-600 mt-1">{feat.desc}</p>
@@ -593,7 +593,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="glass-panel lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-amber-600">Sectors We Serve</span>
               <h3 className="text-xl font-extrabold text-slate-900 mt-1">
@@ -604,14 +604,14 @@ export default function App() {
               {INDUSTRIES.map((ind) => (
                 <div
                   key={ind}
-                  className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm font-bold text-slate-800"
+                  className="glass-inset flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm font-bold text-slate-800"
                 >
                   <CheckCircle2 className="w-4 h-4 text-sky-600 shrink-0" />
                   {ind}
                 </div>
               ))}
             </div>
-            <div className="p-4 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm text-sky-900 font-medium">
+            <div className="glass-inset p-4 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm text-sky-900 font-medium">
               Need an urgent load assessment or subsidy inquiry for your upcoming unit? Reach out to our team below.
             </div>
           </div>
@@ -653,7 +653,7 @@ export default function App() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {liveReviews.map((rev) => (
-              <div key={rev.id} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between">
+              <div key={rev.id} className="glass-panel bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-0.5">
@@ -706,7 +706,7 @@ export default function App() {
               href={post.postUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group bg-white rounded-2xl border border-slate-200 hover:border-pink-300 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+              className="glass-panel group bg-white rounded-2xl border border-slate-200 hover:border-pink-300 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
             >
               {post.mediaUrl ? (
                 <div className="h-48 w-full overflow-hidden bg-slate-900 relative">
@@ -767,7 +767,7 @@ export default function App() {
             <div className="lg:col-span-5 space-y-6">
 
               <div className="space-y-4">
-                <div className="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="glass-panel flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200">
                   <MapPin className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Office Location</div>
@@ -784,7 +784,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="glass-panel flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200">
                   <Phone className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Phone / WhatsApp</div>
@@ -797,7 +797,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="glass-panel flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200">
                   <Mail className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Email</div>
@@ -805,7 +805,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="glass-panel flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-200">
                   <Clock className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Office Hours</div>
@@ -848,7 +848,7 @@ export default function App() {
 
             {/* Inquiry Form */}
             <div className="lg:col-span-7">
-              <div className="bg-slate-50 rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+              <div className="glass-panel bg-slate-50 rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
                 <h3 className="text-xl font-extrabold text-slate-900">Send a Project Inquiry</h3>
                 <p className="text-xs sm:text-sm text-slate-600 mt-1">
                   Share your requirement below and connect with our team directly on WhatsApp.
@@ -994,7 +994,7 @@ export default function App() {
             <motion.div className="absolute inset-0 bg-slate-950/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setSelectedProduct(null)} aria-hidden="true" />
             <motion.aside id="product-drawer" role="dialog" aria-modal="true" aria-labelledby="product-drawer-title"
               initial={reduceMotion ? { opacity: 0 } : { y: '100%' }} animate={reduceMotion ? { opacity: 1 } : { y: 0 }} exit={reduceMotion ? { opacity: 0 } : { y: '100%' }} transition={{ duration: reduceMotion ? 0.15 : 0.32, ease: 'easeOut' }}
-              className="relative flex max-h-[90vh] max-h-[90dvh] w-[94%] max-w-6xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:w-[90%]">
+              className="glass-panel relative flex max-h-[90vh] max-h-[90dvh] w-[94%] max-w-6xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:w-[90%]">
               <div className="shrink-0 border-b border-slate-200 px-5 pb-3 pt-3 sm:px-8">
                 <div aria-hidden="true" className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300" />
                 <div className="flex items-center justify-between gap-4"><span className="text-xs font-bold uppercase tracking-widest text-sky-700">Product details</span><button id="product-drawer-close" type="button" onClick={() => setSelectedProduct(null)} aria-label="Close product details" className="rounded-full p-2 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600"><X className="h-5 w-5" /></button></div>
@@ -1003,12 +1003,12 @@ export default function App() {
                 <div className="grid items-start gap-5 p-5 sm:gap-8 sm:p-8 md:grid-cols-2">
                   <div role="img" aria-label={`${selectedProduct.name}, illustrative image`} className="mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-2xl bg-slate-100" style={{ backgroundImage: 'url(/products-catalog.png)', backgroundSize: '300% 200%', backgroundPosition: selectedProduct.imagePosition }} />
                   <div className="space-y-5"><div><p className="text-xs font-bold uppercase tracking-wider text-sky-700">{selectedProduct.category}</p><h2 id="product-drawer-title" className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">{selectedProduct.name}</h2><p className="mt-3 leading-relaxed text-slate-600">{selectedProduct.description}</p></div>
-                    <div className="rounded-2xl border border-sky-100 bg-sky-50 p-5"><h3 className="font-bold text-slate-900">Tell us what you need</h3><p className="mt-1 text-sm text-slate-600">Share these details for a suitable quotation:</p><ul className="mt-4 space-y-3">{selectedProduct.features.map(feature => <li key={feature} className="flex gap-2 text-sm text-slate-700"><CheckCircle2 className="h-4 w-4 shrink-0 text-sky-600" />{feature}</li>)}</ul></div>
+                    <div className="glass-inset rounded-2xl border border-sky-100 bg-sky-50 p-5"><h3 className="font-bold text-slate-900">Tell us what you need</h3><p className="mt-1 text-sm text-slate-600">Share these details for a suitable quotation:</p><ul className="mt-4 space-y-3">{selectedProduct.features.map(feature => <li key={feature} className="flex gap-2 text-sm text-slate-700"><CheckCircle2 className="h-4 w-4 shrink-0 text-sky-600" />{feature}</li>)}</ul></div>
                     <p className="text-xs text-slate-500">Illustrative image. Availability and specifications are confirmed on enquiry.</p>
                   </div>
                 </div>
               </div>
-              <div className="shrink-0 border-t border-slate-200 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8"><a href="#contact" onClick={() => { setFormState(prev => ({ ...prev, service: selectedProduct.name })); setSelectedProduct(null); }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3.5 text-sm font-bold text-white hover:bg-sky-700 sm:ml-auto sm:w-auto">Enquire about {selectedProduct.name}<ArrowRight className="h-4 w-4" /></a></div>
+              <div className="glass-drawer-footer shrink-0 border-t border-slate-200 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8"><a href="#contact" onClick={() => { setFormState(prev => ({ ...prev, service: selectedProduct.name })); setSelectedProduct(null); }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3.5 text-sm font-bold text-white hover:bg-sky-700 sm:ml-auto sm:w-auto">Enquire about {selectedProduct.name}<ArrowRight className="h-4 w-4" /></a></div>
             </motion.aside>
           </div>
         )}
