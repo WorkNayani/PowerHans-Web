@@ -197,3 +197,34 @@ export const INDUSTRIES = [
   'Commercial Complexes',
   'Warehouses & Logistics Parks',
 ];
+
+export interface ClientLogoItem {
+  name: string;
+  image: string;
+}
+
+// Client marks supplied for the landing page. Keep this list data-driven so a
+// logo can be added or replaced without touching the layout component.
+export const CLIENT_LOGOS: ClientLogoItem[] = [
+  { name: 'Anugra Plastic', image: '/client-logos/anugra-plastic.webp' },
+  { name: 'ASPL', image: '/client-logos/aspl.webp' },
+  { name: 'Download', image: '/client-logos/download.webp' },
+  { name: 'Client partner', image: '/client-logos/client-04.webp' },
+  { name: 'Client partner', image: '/client-logos/client-05.webp' },
+  { name: 'Client partner', image: '/client-logos/client-06.webp' },
+  { name: 'IRAA', image: '/client-logos/iraa.webp' },
+  { name: 'Kajal', image: '/client-logos/kajal.webp' },
+  { name: 'Kanak Ratna', image: '/client-logos/kanak-ratna.webp' },
+  { name: 'Kesari Aluminium', image: '/client-logos/kesari-aluminium.webp' },
+  { name: 'Krinapal Hardware', image: '/client-logos/krinapal-hardware.webp' },
+  { name: 'L&T', image: '/client-logos/l-and-t.webp' },
+  { name: 'Laxmi Kapat', image: '/client-logos/laxmi-kapat.webp' },
+  { name: 'Client partner', image: '/client-logos/client-14.webp' },
+  { name: 'NTPC', image: '/client-logos/ntpc.webp' },
+  { name: 'Pravesh Doors', image: '/client-logos/pravesh-doors.webp' },
+  { name: 'Regal Remedies', image: '/client-logos/regal-remides.webp' },
+  { name: 'Reine', image: '/client-logos/reine.webp' },
+  { name: 'SVG Group', image: '/client-logos/svg-group.webp' },
+  { name: 'Client partner', image: '/client-logos/client-20.webp' },
+  { name: 'Value Tex Coating', image: '/client-logos/value-tex.webp' },
+];

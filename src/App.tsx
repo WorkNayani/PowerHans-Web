@@ -28,10 +28,12 @@ import {
   SERVICES,
   PRODUCTS,
   GoogleReviewItem,
+  GOOGLE_REVIEWS,
   InstagramPostItem,
   INDUSTRIES,
   ServiceItem,
   ProductItem,
+  CLIENT_LOGOS,
 } from './data/siteConfig';
 
 const accentStyles: Record<ServiceItem['accent'], { badge: string; iconBg: string; border: string }> = {
@@ -351,6 +353,8 @@ export default function App() {
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
+  const reviewsToShow = liveReviews.length > 0 ? liveReviews : GOOGLE_REVIEWS;
+
   return (
     <div className="site-shell min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* NAVBAR */}
@@ -375,8 +379,9 @@ export default function App() {
           <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600">
             <a href="#services" className="hover:text-sky-600 transition-colors">Services</a>
             <a href="#products" className="hover:text-sky-600 transition-colors">Products</a>
+            <a href="#clients" className="hover:text-sky-600 transition-colors">Clients</a>
             <a href="#reviews" className="hover:text-sky-600 transition-colors">Reviews</a>
-            <a href="#instagram" className="hover:text-sky-600 transition-colors">Instagram</a>
+            <a href="#reviews" className="hover:text-sky-600 transition-colors">Social</a>
             <a href="#contact" className="hover:text-sky-600 transition-colors">Contact</a>
           </nav>
 
@@ -427,8 +432,9 @@ export default function App() {
           <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
             <a href="#services" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Services</a>
             <a href="#products" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Products</a>
+            <a href="#clients" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Clients</a>
             <a href="#reviews" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Google Reviews</a>
-            <a href="#instagram" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Instagram</a>
+            <a href="#reviews" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Social</a>
             <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-slate-700 py-1">Office &amp; Contact</a>
             <div className="pt-2 flex items-center gap-3">
               <a
@@ -449,17 +455,16 @@ export default function App() {
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:py-28">
           <div className="lg:col-span-7">
             <div className="hero-eyebrow"><span className="hero-dot" /> ELECTRICAL SOLUTIONS · SURAT</div>
-            <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">Powering your next <span className="hero-highlight">big move.</span></h1>
+            <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">Power for <span className="hero-highlight">what comes next.</span></h1>
             <p className="mt-6 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">From HT and LT connections to electrical approvals and industrial equipment, PowerHans helps businesses find the right support for their power requirements.</p>
             <p lang="gu" className="mt-4 max-w-xl text-sm leading-6 text-slate-300">ઉદ્યોગો માટે વીજ કનેક્શન, મંજૂરી અને ઇલેક્ટ્રિકલ પ્રોડક્ટ્સ માટે એક જ જગ્યાએ સંપર્ક કરો.</p>
             <div className="mt-8 flex flex-wrap gap-3"><a href="#contact" className="hero-primary inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-extrabold">Discuss your requirement <ArrowRight className="h-4 w-4" /></a><a href="#products" className="hero-secondary inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold">Explore products <ArrowRight className="h-4 w-4" /></a></div>
             <div className="hero-bottom mt-12 flex flex-wrap gap-x-8 gap-y-4 border-t border-white/10 pt-6 text-xs font-semibold text-slate-300"><span>HT / LT connections</span><span>Approvals &amp; subsidy</span><span>Industrial equipment</span></div>
           </div>
-          <div className="hero-showcase glass-hero lg:col-span-5">
-            <div className="hero-showcase-head"><div><span className="hero-label">POWERHANS ELECTRICALS</span><h2 className="mt-2 text-2xl font-extrabold">Power, made practical.</h2></div><div className="hero-bolt"><Zap className="h-6 w-6" /></div></div>
-            <p className="mt-3 text-sm leading-6 text-slate-300">Solutions for connections, approvals and equipment — tailored to your site.</p>
-            <div className="mt-6 grid grid-cols-2 gap-3">{[{ title: 'Connections', detail: 'HT · LT · Temporary' }, { title: 'Approvals', detail: 'DG Set · EI' }, { title: 'Equipment', detail: 'Transformer · VCB · HTMC' }, { title: 'More support', detail: 'Solar · Subsidy · Underground' }].map(item => <div key={item.title} className="hero-tile"><span className="hero-tile-mark" /><h3 className="mt-4 text-sm font-bold">{item.title}</h3><p className="mt-1 text-xs leading-5 text-slate-300">{item.detail}</p></div>)}</div>
-            <a href="#services" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-sky-300">Explore all services <ArrowRight className="h-4 w-4" /></a>
+          <div className="hero-index lg:col-span-5" aria-label="PowerHans services overview">
+            <div className="hero-index-heading"><span>OUR EXPERTISE</span><span>SURAT, GUJARAT</span></div>
+            <div className="hero-index-list">{[{ number: '01', title: 'Connections', detail: 'HT / LT / Temporary' }, { number: '02', title: 'Approvals', detail: 'DG Set / EI' }, { number: '03', title: 'Equipment', detail: 'Transformer / VCB / HTMC' }, { number: '04', title: 'Energy support', detail: 'Solar / Subsidy / Underground' }].map(item => <div key={item.number} className="hero-index-row"><span className="hero-index-number">{item.number}</span><div><h3>{item.title}</h3><p>{item.detail}</p></div><ArrowRight aria-hidden="true" className="hero-index-arrow" /></div>)}</div>
+            <a href="#services" className="hero-index-link">Discover our services <ArrowRight className="h-4 w-4" /></a>
           </div>
         </div>
       </section>
@@ -470,7 +475,7 @@ export default function App() {
         <div className="max-w-2xl mb-12">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Our Core Services</span>
           <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-2 tracking-tight">
-            Everything Your Business Needs for Power &amp; Approvals
+            Electrical solutions, thoughtfully delivered.
           </h2>
           <p className="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
             Explore electrical connection, approval, underground work and subsidy support for your project.
@@ -516,7 +521,7 @@ export default function App() {
             <div className="max-w-2xl">
               <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Electrical Equipment &amp; Supply</span>
               <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-2 tracking-tight">
-                Industrial Products &amp; Transformers
+                Equipment for the work ahead.
               </h2>
               <p className="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
                 Electrical equipment supplied with installation, testing, and DISCOM / CEI coordination support.
@@ -555,7 +560,7 @@ export default function App() {
           <div className="lg:col-span-6 space-y-5">
             <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Why Choose PowerHans</span>
             <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              Built for Industrial Speed, Compliance &amp; Peace of Mind
+              Practical expertise. Clear support.
             </h2>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
               Electrical approvals involve multiple departments — DISCOM subdivisions, CEI inspectors, electrical testing labs, and subsidy portals. PowerHans coordinates all of them under one roof.
@@ -595,7 +600,7 @@ export default function App() {
 
           <div className="glass-panel lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-amber-600">Sectors We Serve</span>
+              <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Sectors We Serve</span>
               <h3 className="text-xl font-extrabold text-slate-900 mt-1">
                 Trusted Across Industrial &amp; Commercial Sectors
               </h3>
@@ -619,26 +624,49 @@ export default function App() {
         </div>
       </section>
 
+      {/* CLIENT LOGOS SECTION */}
+      <section id="clients" className="client-logos-section border-y border-slate-200 py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Client network</span>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Powering trusted businesses.</h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">A selection of businesses and institutions supported by PowerHans for dependable electrical solutions.</p>
+          </div>
+          <div className="client-logo-marquee mt-10" aria-label="PowerHans client logos">
+            <div className="client-logo-track">
+              {[...CLIENT_LOGOS, ...CLIENT_LOGOS].map((client, index) => (
+                <div key={`${client.image}-${index}`} className="client-logo-card" title={client.name}>
+                  <img src={client.image} alt={index < CLIENT_LOGOS.length ? `${client.name} logo` : ''} aria-hidden={index >= CLIENT_LOGOS.length} loading="lazy" />
+                </div>
+              ))}
+            </div>
+          </div>
+          <p className="mt-7 text-center text-xs text-slate-500">Client logos are shown for representation of supported projects and partnerships.</p>
+        </div>
+      </section>
+
       {/* GOOGLE REVIEWS SECTION */}
       <section id="reviews" className="py-16 sm:py-24 bg-slate-100/70 border-t border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="trust-social-layout">
+          <div className="trust-reviews-column">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Client Trust</span>
               <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-2 tracking-tight">
                 Google Reviews &amp; Client Feedback
               </h2>
-              {liveRating !== null && liveReviewCount !== null && <div className="flex items-center gap-2 mt-2">
-                <span className="text-base font-extrabold text-slate-900">{liveRating.toFixed(1)}</span>
+              <div className="flex flex-wrap items-center gap-2 mt-3">
+                <span className="trust-rating-badge"><Star className="h-4 w-4 fill-current" /> {liveRating !== null ? liveRating.toFixed(1) : SITE_CONFIG.googleRating.toFixed(1)}</span>
                 <div className="flex items-center gap-0.5 text-amber-500">
                   {Array.from({ length: 5 }).map((_, idx) => (
                     <Star key={idx} className="w-4 h-4 fill-amber-400 text-amber-400" />
                   ))}
                 </div>
                 <span className="text-xs font-bold text-slate-700">
-                  {liveReviewCount} Google reviews • Surat, Gujarat
+                  {liveReviewCount ?? SITE_CONFIG.googleReviewCount} Google reviews • Surat, Gujarat
                 </span>
-              </div>}
+              </div>
             </div>
             <a
               href={SITE_CONFIG.googleReviewUrl}
@@ -652,7 +680,7 @@ export default function App() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {liveReviews.map((rev) => (
+            {reviewsToShow.map((rev) => (
               <div key={rev.id} className="glass-panel bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">
@@ -672,11 +700,30 @@ export default function App() {
               </div>
             ))}
           </div>
+          </div>
+          <aside className="trust-social-card glass-panel rounded-2xl border border-slate-200 p-6 sm:p-8">
+            <span className="text-xs font-bold uppercase tracking-widest text-pink-600">Stay connected</span>
+            <h3 className="mt-2 text-2xl font-extrabold text-slate-900">Follow PowerHans online.</h3>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">See project updates, electrical insights and new work from our team across social platforms.</p>
+            <div className="mt-7 space-y-3">
+              <a href={SITE_CONFIG.instagramUrl} target="_blank" rel="noopener noreferrer" className="social-action social-action-instagram">
+                <Instagram className="h-5 w-5" />
+                <span><strong>Instagram</strong><small>{SITE_CONFIG.instagramHandle}</small></span>
+                <ExternalLink className="ml-auto h-4 w-4" />
+              </a>
+              <a href={SITE_CONFIG.facebookUrl} target="_blank" rel="noopener noreferrer" className="social-action social-action-facebook">
+                <Facebook className="h-5 w-5" />
+                <span><strong>Facebook</strong><small>PowerHans Electricals</small></span>
+                <ExternalLink className="ml-auto h-4 w-4" />
+              </a>
+            </div>
+          </aside>
+          </div>
         </div>
       </section>
 
       {/* INSTAGRAM 6 LATEST POSTS SECTION */}
-      <section id="instagram" className="py-16 sm:py-24 w-full">
+      <section id="instagram" className="hidden py-16 sm:py-24 w-full">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div>
