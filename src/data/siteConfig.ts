@@ -1,6 +1,6 @@
 export const SITE_CONFIG = {
-  brandName: 'PowerHans Electricals',
-  shortName: 'PowerHans',
+  brandName: 'Powerhans Electricals',
+  shortName: 'Powerhans',
   tagline: 'Electrical Engineer in Surat — HT/LT Connections, Transformers, VCB & Subsidy Experts',
   domainUrl: 'https://www.powerhanselectricals.com/',
   cityRegion: 'Mota Varachha, Surat, Gujarat',
@@ -78,7 +78,7 @@ export const GOOGLE_REVIEWS: GoogleReviewItem[] = [
   {
     id: 'rev-1',
     author: 'Verified Google Reviewer',
-    roleOrCompany: 'PowerHans Electricals Client',
+    roleOrCompany: 'Powerhans Electricals Client',
     rating: 5,
     dateLabel: 'Google Review',
     comment: 'Professional team, quick response, and high-quality work.',

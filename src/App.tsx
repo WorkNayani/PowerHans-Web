@@ -257,7 +257,7 @@ export default function App() {
             data.data.slice(0, 6).map((p: any, idx: number) => ({
               id: p.id || `ig-live-${idx}`,
               tag: p.media_type === 'VIDEO' ? 'Reel / Video' : 'Instagram',
-              title: (p.caption || 'PowerHans Electricals Update').split('\n')[0].slice(0, 48),
+              title: (p.caption || 'Powerhans Electricals Update').split('\n')[0].slice(0, 48),
               caption: (p.caption || '').slice(0, 120),
               dateLabel: p.timestamp ? new Date(p.timestamp).toLocaleDateString('en-IN') : 'Live',
               postUrl: p.permalink || SITE_CONFIG.instagramUrl,
@@ -336,7 +336,7 @@ export default function App() {
     }
 
     const text = [
-      `Hello PowerHans Electricals,`,
+      `Hello Powerhans Electricals,`,
       `Name: ${formState.name.trim()}`,
       `Phone: ${cleanPhone}`,
       formState.company.trim() ? `Company / Firm: ${formState.company.trim()}` : '',
@@ -361,14 +361,17 @@ export default function App() {
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <a href="#top" className="flex items-center gap-2.5 shrink-0">
-            <img
-              src="/logo-icon.png"
-              alt={SITE_CONFIG.brandName}
-              className="w-9 h-9 rounded-xl object-contain bg-sky-50 p-1 border border-sky-100"
-            />
+            <span className="brand-logo-wrap">
+              <img
+                src="/logo-icon.png"
+                alt={SITE_CONFIG.brandName}
+                className="w-9 h-9 rounded-xl object-contain bg-sky-50 p-1 border border-sky-100"
+              />
+              <span aria-label="Registered trademark" className="brand-registered">®</span>
+            </span>
             <div>
               <span className="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 block leading-none">
-                {SITE_CONFIG.brandName}
+                {SITE_CONFIG.brandName}<span aria-hidden="true" className="wordmark-registered">®</span>
               </span>
               <span className="text-[10px] font-semibold text-sky-600 tracking-wider uppercase block mt-0.5">
                 Electrical &amp; Subsidy Consultancy
@@ -390,7 +393,7 @@ export default function App() {
               href={SITE_CONFIG.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="PowerHans Instagram"
+              aria-label="Powerhans Instagram"
               className="p-2 rounded-lg text-slate-500 hover:text-pink-600 hover:bg-pink-50 transition-colors"
             >
               <Instagram className="w-4 h-4" />
@@ -399,7 +402,7 @@ export default function App() {
               href={SITE_CONFIG.facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="PowerHans Facebook"
+              aria-label="Powerhans Facebook"
               className="p-2 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
             >
               <Facebook className="w-4 h-4" />
@@ -456,12 +459,12 @@ export default function App() {
           <div className="lg:col-span-7">
             <div className="hero-eyebrow"><span className="hero-dot" /> ELECTRICAL SOLUTIONS · SURAT</div>
             <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">Power for <span className="hero-highlight">what comes next.</span></h1>
-            <p className="mt-6 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">From HT and LT connections to electrical approvals and industrial equipment, PowerHans helps businesses find the right support for their power requirements.</p>
+            <p className="mt-6 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">From HT and LT connections to electrical approvals and industrial equipment, Powerhans helps businesses find the right support for their power requirements.</p>
             <p lang="gu" className="mt-4 max-w-xl text-sm leading-6 text-slate-300">ઉદ્યોગો માટે વીજ કનેક્શન, મંજૂરી અને ઇલેક્ટ્રિકલ પ્રોડક્ટ્સ માટે એક જ જગ્યાએ સંપર્ક કરો.</p>
             <div className="mt-8 flex flex-wrap gap-3"><a href="#contact" className="hero-primary inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-extrabold">Discuss your requirement <ArrowRight className="h-4 w-4" /></a><a href="#products" className="hero-secondary inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold">Explore products <ArrowRight className="h-4 w-4" /></a></div>
             <div className="hero-bottom mt-12 flex flex-wrap gap-x-8 gap-y-4 border-t border-white/10 pt-6 text-xs font-semibold text-slate-300"><span>HT / LT connections</span><span>Approvals &amp; subsidy</span><span>Industrial equipment</span></div>
           </div>
-          <div className="hero-index lg:col-span-5" aria-label="PowerHans services overview">
+          <div className="hero-index lg:col-span-5" aria-label="Powerhans services overview">
             <div className="hero-index-heading"><span>OUR EXPERTISE</span><span>SURAT, GUJARAT</span></div>
             <div className="hero-index-list">{[{ number: '01', title: 'Connections', detail: 'HT / LT / Temporary' }, { number: '02', title: 'Approvals', detail: 'DG Set / EI' }, { number: '03', title: 'Equipment', detail: 'Transformer / VCB / HTMC' }, { number: '04', title: 'Energy support', detail: 'Solar / Subsidy / Underground' }].map(item => <div key={item.number} className="hero-index-row"><span className="hero-index-number">{item.number}</span><div><h3>{item.title}</h3><p>{item.detail}</p></div><ArrowRight aria-hidden="true" className="hero-index-arrow" /></div>)}</div>
             <a href="#services" className="hero-index-link">Discover our services <ArrowRight className="h-4 w-4" /></a>
@@ -558,12 +561,12 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-6 space-y-5">
-            <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Why Choose PowerHans</span>
+            <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Why Choose Powerhans</span>
             <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
               Practical expertise. Clear support.
             </h2>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              Electrical approvals involve multiple departments — DISCOM subdivisions, CEI inspectors, electrical testing labs, and subsidy portals. PowerHans coordinates all of them under one roof.
+              Electrical approvals involve multiple departments — DISCOM subdivisions, CEI inspectors, electrical testing labs, and subsidy portals. Powerhans coordinates all of them under one roof.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -630,9 +633,9 @@ export default function App() {
           <div className="mx-auto max-w-2xl text-center">
             <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Client network</span>
             <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Powering trusted businesses.</h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">A selection of businesses and institutions supported by PowerHans for dependable electrical solutions.</p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">A selection of businesses and institutions supported by Powerhans for dependable electrical solutions.</p>
           </div>
-          <div className="client-logo-marquee mt-10" aria-label="PowerHans client logos">
+          <div className="client-logo-marquee mt-10" aria-label="Powerhans client logos">
             <div className="client-logo-track">
               {[...CLIENT_LOGOS, ...CLIENT_LOGOS].map((client, index) => (
                 <div key={`${client.image}-${index}`} className="client-logo-card" title={client.name}>
@@ -703,7 +706,7 @@ export default function App() {
           </div>
           <aside className="trust-social-card glass-panel rounded-2xl border border-slate-200 p-6 sm:p-8">
             <span className="text-xs font-bold uppercase tracking-widest text-pink-600">Stay connected</span>
-            <h3 className="mt-2 text-2xl font-extrabold text-slate-900">Follow PowerHans online.</h3>
+            <h3 className="mt-2 text-2xl font-extrabold text-slate-900">Follow Powerhans online.</h3>
             <p className="mt-3 text-sm leading-relaxed text-slate-600">See project updates, electrical insights and new work from our team across social platforms.</p>
             <div className="mt-7 space-y-3">
               <a href={SITE_CONFIG.instagramUrl} target="_blank" rel="noopener noreferrer" className="social-action social-action-instagram">
@@ -713,7 +716,7 @@ export default function App() {
               </a>
               <a href={SITE_CONFIG.facebookUrl} target="_blank" rel="noopener noreferrer" className="social-action social-action-facebook">
                 <Facebook className="h-5 w-5" />
-                <span><strong>Facebook</strong><small>PowerHans Electricals</small></span>
+                <span><strong>Facebook</strong><small>Powerhans Electricals</small></span>
                 <ExternalLink className="ml-auto h-4 w-4" />
               </a>
             </div>
@@ -732,7 +735,7 @@ export default function App() {
               From Our Instagram ({SITE_CONFIG.instagramHandle})
             </h2>
             <p className="text-slate-600 text-sm mt-2">
-              Follow our Instagram page for PowerHans updates.
+              Follow our Instagram page for Powerhans updates.
             </p>
           </div>
           <a
@@ -805,7 +808,7 @@ export default function App() {
             <div className="lg:col-span-12">
               <span className="text-xs font-bold uppercase tracking-widest text-sky-600">Visit or Contact Us</span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
-                PowerHans Office &amp; Direct Support
+                Powerhans Office &amp; Direct Support
               </h2>
               <p className="text-sm text-slate-600 mt-2">
                 Connect with our consultancy desk for new connections, load enhancement, or industrial subsidy guidance.
@@ -863,7 +866,7 @@ export default function App() {
 
               <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-xs bg-slate-100 h-56">
                 <iframe
-                  title="PowerHans Electricals Location"
+                  title="Powerhans Electricals Location"
                   src={SITE_CONFIG.googleMapEmbedUrl}
                   className="w-full h-full border-0"
                   loading="lazy"

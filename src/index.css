@@ -115,6 +115,9 @@ body { transition: background-color .2s, color .2s; }
 .site-shell { letter-spacing:-.005em; }
 .site-shell header { border-color:rgba(29,45,46,.16); }
 .site-shell header > div:first-child { min-height:5rem; }
+.brand-logo-wrap { position:relative; display:inline-flex; flex:none; }
+.brand-registered { position:absolute; top:-.3rem; right:-.38rem; color:#006b9d; font-size:.62rem; font-weight:800; line-height:1; }
+.wordmark-registered { margin-left:.14rem; color:#006b9d; font-size:.48em; font-weight:800; vertical-align:top; }
 .site-shell nav { letter-spacing:.04em; font-size:.875rem; font-weight:600; }
 .hero-panel { background:#081c2b; }
 .site-shell #top::before { background-image:linear-gradient(90deg, rgba(5,24,39,.94), rgba(5,24,39,.70)),var(--scene-image); }
