@@ -89,6 +89,13 @@ export default function App() {
   const [liveRating, setLiveRating] = useState<number | null>(null);
   const [liveReviewCount, setLiveReviewCount] = useState<number | null>(null);
   const [liveInstaPosts, setLiveInstaPosts] = useState<InstagramPostItem[]>([]);
+  const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    CLIENT_LOGOS.forEach((c) => {
+      const img = new Image();
+      img.src = c.image;
+    });
+  }, []);
   const [formState, setFormState] = useState({
     name: '',
     phone: '',
@@ -639,7 +646,20 @@ export default function App() {
             <div className="client-logo-track">
               {[...CLIENT_LOGOS, ...CLIENT_LOGOS].map((client, index) => (
                 <div key={`${client.image}-${index}`} className="client-logo-card" title={client.name}>
-                  <img src={client.image} alt={index < CLIENT_LOGOS.length ? `${client.name} logo` : ''} aria-hidden={index >= CLIENT_LOGOS.length} loading="lazy" />
+                  {failedLogos[client.image] ? (
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700 text-center px-2">
+                      {client.name}
+                    </span>
+                  ) : (
+                    <img
+                      src={client.image}
+                      alt={index < CLIENT_LOGOS.length ? `${client.name} logo` : ''}
+                      aria-hidden={index >= CLIENT_LOGOS.length}
+                      loading="eager"
+                      decoding="async"
+                      onError={() => setFailedLogos((prev) => ({ ...prev, [client.image]: true }))}
+                    />
+                  )}
                 </div>
               ))}
             </div>
